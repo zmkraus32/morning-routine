@@ -1,0 +1,26 @@
+# Morning Routine
+
+A morning checklist tied to your goals for the year. Free, with no account.
+
+- **Website:** https://zmkraus32.github.io/morning-routine/
+- **Android app:** [download the latest build](https://github.com/zmkraus32/morning-routine/releases/latest)
+
+Pick the steps you want in your morning and check them off each day. Yearly goals fill in from what you log, and a marker climbs the mountain trail as you go. Workouts, Bible reading with notes, books, home projects, sweets and screen time are there if you want them.
+
+## Your data
+
+Everything you log stays on your own device, in your browser or in the app. Nothing is sent anywhere, and nobody else can see it. It doesn't sync between devices, and clearing your browser's site data or uninstalling the app erases it. Use **Review > Save a copy of my data** to keep a backup, or to move from the website to the app.
+
+## How it's put together
+
+- `index.html` is the whole interface, for the website and the app.
+- `browser.js` saves data in the browser, and `sw.js` lets the site open offline. GitHub Pages serves the site from the `main` branch.
+- `android/` is the app. It copies in `index.html` when it's built, saves data in a database on the phone, and adds a morning reminder and automatic screen time. It has no internet permission.
+- `tools/claude_page.py` makes a single-file version for use as a private Claude artifact.
+- `tests/` checks all three in Chrome: `pip install playwright`, then `python tests/run.py`.
+
+Each push that changes the app or the page is built and tested on an Android emulator. Pushes to `main` post a new release, signed with the key in the `SIGNING_KEY` secret. Changing that key would stop updates from installing over the current app.
+
+## Fonts
+
+Figtree and Jost, used under the SIL Open Font License. See `licenses/`.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Morning Routine</string>
+    <color name="icon_background">#CFD9D9</color>
+    <color name="sky">#CFD9D9</color>
+    <color name="page">#F3F4F1</color>
+    <style name="Theme.GoalTracker" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sky</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#2D4A3E</item>
+    </style>
+</resources>

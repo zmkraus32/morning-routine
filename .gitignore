@@ -1,0 +1,19 @@
+# Personal data and signing keys never belong in this repo
+*backup*.json
+*.keystore
+*.jks
+*.p12
+*.base64
+
+tests/out/
+__pycache__/
+
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+*.iml
+*.apk
+android/screenshots/
+android/instrument.txt

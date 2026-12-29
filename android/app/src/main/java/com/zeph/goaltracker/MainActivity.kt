@@ -1,0 +1,218 @@
+package com.zeph.goaltracker
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.drawable.Drawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.Toast
+import java.io.IOException
+import org.json.JSONObject
+
+private const val PAGE = "file:///android_asset/index.html"
+private const val SAVE = 1
+private const val PICK = 2
+
+/** Shows the tracker page and handles the parts only the phone can do. */
+class MainActivity : Activity() {
+    lateinit var web: WebView
+        private set
+    private var saving: String? = null
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this)
+        web.setBackgroundColor(Color.TRANSPARENT)
+        web.settings.javaScriptEnabled = true
+        web.settings.allowFileAccess = false
+        web.settings.allowContentAccess = false
+        web.addJavascriptInterface(Native(this, Store.get(this)), "Native")
+        web.webViewClient = object : WebViewClient() {
+            // Only the app's own page may load.
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                request.url.toString().substringBefore('#') != PAGE
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                recreate()
+                return true
+            }
+        }
+
+        val root = FrameLayout(this)
+        root.background = Backdrop(getColor(R.color.sky), getColor(R.color.page))
+        root.addView(web)
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val edges = insets.getInsets(
+                    WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
+                        WindowInsets.Type.ime(),
+                )
+                view.setPadding(edges.left, edges.top, edges.right, edges.bottom)
+                WindowInsets.CONSUMED
+            } else {
+                insets
+            }
+        }
+        setContentView(root)
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false)
+            // Dark icons on the light theme, light icons on the dark one.
+            val darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                Configuration.UI_MODE_NIGHT_YES
+            window.insetsController?.setSystemBarsAppearance(if (night) 0 else darkIcons, darkIcons)
+        }
+        web.loadUrl(PAGE)
+        Reminders.schedule(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshPage()
+    }
+
+    override fun onPause() {
+        refreshPage() // saves any notes still being typed
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    /** The page listens for this to save drafts, notice a new day and re-read phone settings. */
+    private fun refreshPage() =
+        web.evaluateJavascript("document.dispatchEvent(new Event('visibilitychange'))", null)
+
+    @Deprecated("Still the simplest way to handle back with the predictive animation turned off")
+    override fun onBackPressed() {
+        val closeForm = "(d => { if (d) d.close(); return !!d })(document.querySelector('dialog[open]'))"
+        web.evaluateJavascript(closeForm) { closed ->
+            when {
+                closed == "true" -> Unit
+                web.canGoBack() -> web.goBack()
+                else -> moveTaskToBack(true)
+            }
+        }
+    }
+
+    fun askToNotify() {
+        if (Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(this)) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        }
+    }
+
+    override fun onRequestPermissionsResult(code: Int, names: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, names, results)
+        refreshPage()
+    }
+
+    fun openNotifications() = open(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+    )
+
+    fun openUsageAccess() = open(
+        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName")),
+        Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
+    )
+
+    private fun open(vararg choices: Intent) {
+        for (intent in choices) {
+            try {
+                return startActivity(intent)
+            } catch (e: ActivityNotFoundException) {
+                continue
+            }
+        }
+        toast("Your phone doesn't have that settings screen.")
+    }
+
+    fun saveFile(name: String, text: String) {
+        saving = text
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("application/json")
+            .putExtra(Intent.EXTRA_TITLE, name)
+        pick(intent, SAVE)
+    }
+
+    fun pickBackup() = pick(
+        Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK,
+    )
+
+    private fun pick(intent: Intent, code: Int) = try {
+        startActivityForResult(intent, code)
+    } catch (e: ActivityNotFoundException) {
+        toast("Your phone doesn't have a file picker.")
+    }
+
+    @Deprecated("Used here to avoid a library for two file pickers")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val file = data?.data
+        if (resultCode != RESULT_OK || file == null) return
+        try {
+            if (requestCode == SAVE) {
+                val text = saving ?: throw IOException("Nothing to save")
+                val out = contentResolver.openOutputStream(file, "wt") ?: throw IOException("No file")
+                out.use { it.write(text.toByteArray()) }
+                saving = null
+                toast("Copy saved")
+            } else {
+                val input = contentResolver.openInputStream(file) ?: throw IOException("No file")
+                giveBackup(input.use { it.readBytes().toString(Charsets.UTF_8) })
+            }
+        } catch (e: IOException) {
+            toast("That didn't work. Try another file or folder.")
+        } catch (e: SecurityException) {
+            toast("The app isn't allowed to use that file. Try another one.")
+        }
+    }
+
+    /** Hands the text of a saved copy to the page, which checks it and restores it. */
+    fun giveBackup(text: String) =
+        web.evaluateJavascript("window.nativeApp?.onBackup?.(${JSONObject.quote(text)})", null)
+
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+}
+
+/** Sky behind the status bar, page color behind the navigation bar. */
+private class Backdrop(private val top: Int, private val bottom: Int) : Drawable() {
+    private val paint = Paint()
+
+    override fun draw(canvas: Canvas) {
+        val middle = bounds.exactCenterY()
+        paint.color = top
+        canvas.drawRect(0f, 0f, bounds.right.toFloat(), middle, paint)
+        paint.color = bottom
+        canvas.drawRect(0f, middle, bounds.right.toFloat(), bounds.bottom.toFloat(), paint)
+    }
+
+    override fun setAlpha(alpha: Int) = Unit
+    override fun setColorFilter(filter: ColorFilter?) = Unit
+
+    @Deprecated("Required by Drawable")
+    override fun getOpacity() = PixelFormat.OPAQUE
+}
