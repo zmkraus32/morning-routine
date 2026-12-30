@@ -31,6 +31,7 @@ import java.util.Calendar
 import org.json.JSONObject
 
 private const val PAGE = "file:///android_asset/index.html"
+private const val DOWNLOADS = "https://github.com/zmkraus32/morning-routine/releases/latest"
 private const val SAVE = 1
 private const val PICK = 2
 private const val FOLDER = 3
@@ -184,6 +185,16 @@ class MainActivity : Activity() {
         Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
     )
 
+    fun openDownloads() = open(
+        Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOADS)).addCategory(Intent.CATEGORY_BROWSABLE),
+    )
+
+    fun share(text: String) = open(
+        Intent.createChooser(
+            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null,
+        ),
+    )
+
     private fun open(vararg choices: Intent) {
         for (intent in choices) {
             try {
@@ -192,7 +203,7 @@ class MainActivity : Activity() {
                 continue
             }
         }
-        toast("Your phone doesn't have that settings screen.")
+        toast("Your phone doesn't have an app that can open this.")
     }
 
     fun saveFile(name: String, text: String) {

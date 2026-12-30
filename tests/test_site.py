@@ -48,6 +48,10 @@ with sync_playwright() as p:
     other.wait_for_function("document.querySelector('#sum').innerText.includes('Eat breakfast\\n1 of 5')")
 
     pg.click("#n-review")
+    pg.evaluate("window.shared = []; navigator.share = async d => { shared.push(d.text) }")
+    pg.click("#fbk")
+    pg.wait_for_function("shared.length")
+    assert pg.evaluate("shared[0]").startswith("Morning Routine feedback (website from ") and not pg.is_visible("#updb")
     with pg.expect_download() as d: pg.click("#dl")
     copy = OUT / "copy.json"
     d.value.save_as(copy)

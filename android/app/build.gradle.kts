@@ -36,7 +36,7 @@ android {
         targetSdk = 36
         // Starts at 100 to stay above the builds from before this repo.
         versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt()
-        versionName = "1.$versionCode"
+        versionName = "build ${System.getenv("GITHUB_RUN_NUMBER") ?: "test"}"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

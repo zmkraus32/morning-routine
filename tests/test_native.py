@@ -18,7 +18,7 @@ day = (dt.date(2027, 1, 5) - dt.date(1970, 1, 1)).days
 PHONE = """
 const kept = window.kept = JSON.parse(sessionStorage.db || '{}');
 const keep = () => { sessionStorage.db = JSON.stringify(kept); return true };
-const st = window.st = JSON.parse(sessionStorage.st || '{"reminder":false,"minutes":360,"weekdays":true,"canNotify":true,"screenTime":true,"follow":false,"nextAlarm":0,"alarmMinutes":360,"alarmWeekdays":true,"backupOn":false,"backupAt":0,"backupFailed":false}');
+const st = window.st = JSON.parse(sessionStorage.st || '{"reminder":false,"minutes":360,"weekdays":true,"canNotify":true,"screenTime":true,"follow":false,"nextAlarm":0,"alarmMinutes":360,"alarmWeekdays":true,"backupOn":false,"backupAt":0,"backupFailed":false,"version":"build 7","about":"build 7, Android 15, Pixel","installedAt":1799000000000,"askedAt":0}');
 window.calls = [];
 window.Native = {
   loadAll: () => JSON.stringify(kept), put: (p, b) => { kept[p] = JSON.parse(b); return keep() },
@@ -29,6 +29,7 @@ window.Native = {
   saveFile: (n, t) => { window.saved = t }, pickBackup: () => calls.push('pick'),
   setAlarm: (m, w) => { calls.push(['alarm', m, w]); Object.assign(st, { alarmMinutes: m, alarmWeekdays: w, nextAlarm: Date.UTC(2027, 0, 6, 10, 45) }) },
   chooseBackupFolder: () => { calls.push('folder'); st.backupOn = true }, stopBackups: () => { st.backupOn = false },
+  share: t => calls.push(['share', t]), openDownloads: () => calls.push('downloads'), askLater: () => { st.askedAt = Date.now() },
   openUsageAccess: () => calls.push('usage'), openNotifications: () => calls.push('notify'),
 };
 """ % (day - 1)
@@ -114,6 +115,21 @@ with sync_playwright() as p:
     pg.click("#nbx")
     assert "Off." in pg.inner_text("#nbs")
     pg.click("#nbf"); pg.evaluate(refresh)
+    pg.click("#fbk")
+    assert ["share", "Morning Routine feedback (build 7, Android 15, Pixel):\n\n"] in pg.evaluate("calls")
+    pg.click("#updb")
+    assert "downloads" in pg.evaluate("calls") and "build 7" in pg.inner_text("#ver")
+    pg.click("#n-today")
+    pg.wait_for_selector("#morning")
+    assert not pg.is_visible("#upd")                          # installed recently
+    pg.evaluate("st.installedAt = Date.now() - 15 * 864e5")
+    pg.evaluate(refresh)
+    assert "You have build 7" in pg.inner_text("#upd")
+    pg.screenshot(path=str(HERE / "out/native-update.png"), full_page=True)
+    pg.click("#updx")
+    assert not pg.is_visible("#upd")
+    pg.click("#n-review")
+    pg.wait_for_selector("#dl")
     pg.click("#dl")
     pg.wait_for_function("window.saved")
     assert len(json.loads(pg.evaluate("saved"))["habits"]) == 2

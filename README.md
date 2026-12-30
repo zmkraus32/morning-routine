@@ -11,6 +11,10 @@ Pick the steps you want in your morning and check them off each day. Yearly goal
 
 Everything you log stays on your own device, in your browser or in the app. Nothing is sent anywhere, and nobody else can see it. It doesn't sync between devices, and clearing your browser's site data or uninstalling the app erases it. Use **Review > Save a copy of my data** to keep a backup, or to move from the website to the app.
 
+## Feedback
+
+Tap **Review > Send feedback** to send a message to whoever shared this with you, or [open an issue](https://github.com/zmkraus32/morning-routine/issues) here. Issues are public.
+
 ## How it's put together
 
 - `index.html` is the whole interface, for the website and the app.

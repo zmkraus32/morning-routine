@@ -209,4 +209,30 @@ class AppTest {
         Backups.stop(context)
         assertEquals(false, Backups.status(context).on)
     }
+
+    @Test fun feedbackAndUpdatesLeaveTheApp() {
+        val tools = InstrumentationRegistry.getInstrumentation()
+        val blocked = Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            app.waitFor("document.getElementById('sub') && window.nativeApp")
+            val shares = tools.addMonitor(IntentFilter(Intent.ACTION_CHOOSER), blocked, true)
+            app.js("document.getElementById('fbk').click()")
+            val pages = tools.addMonitor(
+                IntentFilter(Intent.ACTION_VIEW).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    addDataScheme("https")
+                },
+                blocked, true,
+            )
+            app.js("document.getElementById('updb').click()")
+            val end = SystemClock.elapsedRealtime() + 15_000
+            while ((shares.hits == 0 || pages.hits == 0) && SystemClock.elapsedRealtime() < end) SystemClock.sleep(100)
+            assertEquals(listOf(1, 1), listOf(shares.hits, pages.hits))
+            tools.removeMonitor(shares)
+            tools.removeMonitor(pages)
+            assertTrue(app.js("window.nativeApp.about()").contains("Android"))
+            app.js("window.nativeApp.askLater()")
+            app.waitFor("Date.now() - window.nativeApp.state().askedAt < 60000")
+        }
+    }
 }

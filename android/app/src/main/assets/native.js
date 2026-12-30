@@ -57,6 +57,10 @@
     openUsageAccess: () => phone.openUsageAccess(),
     openNotifications: () => phone.openNotifications(),
     pickBackup: () => phone.pickBackup(),
+    about: () => JSON.parse(phone.state()).about,
+    share: async text => phone.share(text),
+    openDownloads: () => phone.openDownloads(),
+    askLater: () => phone.askLater(),
     replaceAll: all => phone.replaceAll(JSON.stringify(all)),
     onBackup: null, // the page sets this to receive the text of the chosen file
   };

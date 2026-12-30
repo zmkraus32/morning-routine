@@ -45,6 +45,18 @@
 
   window.claude = { use: async name => name === 'db' ? db : name === 'downloads' ? { save } : null };
   window.webApp = {
+    // The site always loads its newest version, so the date it changed says which one this is.
+    about() {
+      const changed = new Date(document.lastModified).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const agent = navigator.userAgent;
+      const device = /iPhone|iPad/.test(agent) ? 'iPhone or iPad' : /Android/.test(agent) ? 'Android' : 'computer';
+      return `website from ${changed}, ${device}`;
+    },
+    async share(text) {
+      if (navigator.share) { await navigator.share({ text }); return 'shared'; }
+      await navigator.clipboard.writeText(text);
+      return 'copied';
+    },
     onBackup: null, // the page sets this to receive the text of the chosen file
     pickBackup() {
       const input = document.createElement('input');

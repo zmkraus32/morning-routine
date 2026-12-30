@@ -1,5 +1,6 @@
 package com.zeph.goaltracker
 
+import android.os.Build
 import android.webkit.JavascriptInterface
 import java.time.LocalDate
 import org.json.JSONException
@@ -30,6 +31,7 @@ class Native(private val activity: MainActivity, private val store: Store) {
     fun state(): String {
         val reminder = Reminders.setting(activity)
         val backup = Backups.status(activity)
+        val app = activity.packageManager.getPackageInfo(activity.packageName, 0)
         return JSONObject()
             .put("reminder", reminder.on)
             .put("minutes", reminder.minutes)
@@ -41,6 +43,10 @@ class Native(private val activity: MainActivity, private val store: Store) {
             .put("backupOn", backup.on)
             .put("backupAt", backup.at)
             .put("backupFailed", backup.failed)
+            .put("version", app.versionName)
+            .put("about", "${app.versionName}, Android ${Build.VERSION.RELEASE}, ${Build.MODEL}")
+            .put("installedAt", app.lastUpdateTime)
+            .put("askedAt", activity.getSharedPreferences("updates", 0).getLong("askedAt", 0))
             .put("canNotify", Reminders.canNotify(activity))
             .put("screenTime", ScreenTime.allowed(activity))
             .toString()
@@ -57,6 +63,18 @@ class Native(private val activity: MainActivity, private val store: Store) {
     @JavascriptInterface
     fun setAlarm(minutes: Int, weekdaysOnly: Boolean) =
         activity.runOnUiThread { activity.setAlarm(minutes.coerceIn(0, 1439), weekdaysOnly) }
+
+    @JavascriptInterface
+    fun share(text: String) = activity.runOnUiThread { activity.share(text) }
+
+    /** Opens the download page in the browser. The app itself never goes online. */
+    @JavascriptInterface
+    fun openDownloads() = activity.runOnUiThread { activity.openDownloads() }
+
+    /** Waits another two weeks before suggesting an update. */
+    @JavascriptInterface
+    fun askLater() = activity.getSharedPreferences("updates", 0).edit()
+        .putLong("askedAt", System.currentTimeMillis()).apply()
 
     @JavascriptInterface
     fun chooseBackupFolder() = activity.runOnUiThread { activity.chooseBackupFolder() }
