@@ -4,6 +4,8 @@ set -eu
 APP=com.zeph.goaltracker
 SHOTS=screenshots
 mkdir -p "$SHOTS"
+# Slow emulators freeze their own system apps, and those pop-ups would cover the app.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c || true
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || true
