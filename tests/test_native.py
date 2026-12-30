@@ -18,15 +18,17 @@ day = (dt.date(2027, 1, 5) - dt.date(1970, 1, 1)).days
 PHONE = """
 const kept = window.kept = JSON.parse(sessionStorage.db || '{}');
 const keep = () => { sessionStorage.db = JSON.stringify(kept); return true };
-const st = window.st = JSON.parse(sessionStorage.st || '{"reminder":false,"minutes":360,"weekdays":true,"canNotify":true,"screenTime":true}');
+const st = window.st = JSON.parse(sessionStorage.st || '{"reminder":false,"minutes":360,"weekdays":true,"canNotify":true,"screenTime":true,"follow":false,"nextAlarm":0,"alarmMinutes":360,"alarmWeekdays":true,"backupOn":false,"backupAt":0,"backupFailed":false}');
 window.calls = [];
 window.Native = {
   loadAll: () => JSON.stringify(kept), put: (p, b) => { kept[p] = JSON.parse(b); return keep() },
   remove: p => { delete kept[p]; return keep() },
   replaceAll: t => { for (const k in kept) delete kept[k]; Object.assign(kept, JSON.parse(t)); return keep() },
   state: () => JSON.stringify(st), screenMinutes: d => d === %d ? 135 : -1,
-  setReminder: (reminder, minutes, weekdays) => { Object.assign(st, { reminder, minutes, weekdays }); sessionStorage.st = JSON.stringify(st) },
+  setReminder: (reminder, minutes, weekdays, follow) => { Object.assign(st, { reminder, minutes, weekdays, follow }); sessionStorage.st = JSON.stringify(st) },
   saveFile: (n, t) => { window.saved = t }, pickBackup: () => calls.push('pick'),
+  setAlarm: (m, w) => { calls.push(['alarm', m, w]); Object.assign(st, { alarmMinutes: m, alarmWeekdays: w, nextAlarm: Date.UTC(2027, 0, 6, 10, 45) }) },
+  chooseBackupFolder: () => { calls.push('folder'); st.backupOn = true }, stopBackups: () => { st.backupOn = false },
   openUsageAccess: () => calls.push('usage'), openNotifications: () => calls.push('notify'),
 };
 """ % (day - 1)
@@ -72,6 +74,26 @@ with sync_playwright() as p:
     pg.fill("#nt", "05:45")
     pg.dispatch_event("#nt", "change")
     assert pg.evaluate("[st.reminder, st.minutes, st.weekdays]") == [True, 345, True]
+    pg.check("#nf")
+    assert pg.evaluate("st.follow") is True and "If no morning alarm" in pg.inner_text("#ntl")
+    refresh = "document.dispatchEvent(new Event('visibilitychange'))"
+    assert "No alarm is set" in pg.inner_text("#nal")
+    pg.fill("#na", "05:45")
+    pg.click("#nas")
+    pg.evaluate(refresh)
+    assert ["alarm", 345, True] in pg.evaluate("calls") and "Next alarm on this phone: Wed, Jan 6" in pg.inner_text("#nal")
+    assert "Off." in pg.inner_text("#nbs") and not pg.is_visible("#nbx")
+    pg.click("#nbf")
+    pg.evaluate("st.backupAt = Date.UTC(2027, 0, 5, 16, 0)")
+    pg.evaluate(refresh)
+    assert "Last backup: Tue, Jan 5" in pg.inner_text("#nbs")
+    pg.evaluate("st.backupFailed = true")
+    pg.evaluate(refresh)
+    assert "didn’t work" in pg.inner_text("#nbs")
+    pg.evaluate("st.backupFailed = false")
+    pg.click("#nbx")
+    assert "Off." in pg.inner_text("#nbs")
+    pg.click("#nbf"); pg.evaluate(refresh)
     pg.click("#dl")
     pg.wait_for_function("window.saved")
     assert len(json.loads(pg.evaluate("saved"))["habits"]) == 2

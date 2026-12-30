@@ -50,7 +50,10 @@
     state: () => JSON.parse(phone.state()),
     // Minutes on the phone that day, or null if it isn't known.
     screenMinutes: day => { const n = phone.screenMinutes(day); return n < 0 ? null : n; },
-    setReminder: (on, minutes, weekdays) => phone.setReminder(on, minutes, weekdays),
+    setReminder: (on, minutes, weekdays, follow) => phone.setReminder(on, minutes, weekdays, follow),
+    setAlarm: (minutes, weekdays) => phone.setAlarm(minutes, weekdays),
+    chooseBackupFolder: () => phone.chooseBackupFolder(),
+    stopBackups: () => phone.stopBackups(),
     openUsageAccess: () => phone.openUsageAccess(),
     openNotifications: () => phone.openNotifications(),
     pickBackup: () => phone.pickBackup(),

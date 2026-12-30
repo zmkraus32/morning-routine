@@ -15,7 +15,7 @@ Everything you log stays on your own device, in your browser or in the app. Noth
 
 - `index.html` is the whole interface, for the website and the app.
 - `browser.js` saves data in the browser, and `sw.js` lets the site open offline. GitHub Pages serves the site from the `main` branch.
-- `android/` is the app. It copies in `index.html` when it's built, saves data in a database on the phone, and adds a morning reminder and automatic screen time. It has no internet permission.
+- `android/` is the app. It copies in `index.html` when it's built, saves data in a database on the phone, and adds a wake-up alarm, a morning reminder, automatic screen time and automatic backups to a folder on the phone. It has no internet permission.
 - `tools/claude_page.py` makes a single-file version for use as a private Claude artifact.
 - `tests/` checks all three in Chrome: `pip install playwright`, then `python tests/run.py`.
 

@@ -15,6 +15,8 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.AlarmClock
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -25,11 +27,13 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 import java.io.IOException
+import java.util.Calendar
 import org.json.JSONObject
 
 private const val PAGE = "file:///android_asset/index.html"
 private const val SAVE = 1
 private const val PICK = 2
+private const val FOLDER = 3
 
 /** Shows the tracker page and handles the parts only the phone can do. */
 class MainActivity : Activity() {
@@ -96,6 +100,12 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Data only changes while the app is open, so leaving it is the time to back up.
+        Backups.saveIfChanged(this)
+    }
+
     override fun onDestroy() {
         web.destroy()
         super.onDestroy()
@@ -127,6 +137,42 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(code, names, results)
         refreshPage()
     }
+
+    /** The wake-up time and whether it's for weekdays only, as last set here. */
+    fun alarmChoice(): Pair<Int, Boolean> = getSharedPreferences("alarm", MODE_PRIVATE).run {
+        getInt("minutes", 6 * 60) to getBoolean("weekdays", true)
+    }
+
+    /** Adds the alarm in the phone's own Clock app, which rings reliably. */
+    fun setAlarm(minutes: Int, weekdaysOnly: Boolean) {
+        val days = ArrayList(
+            if (weekdaysOnly) (Calendar.MONDAY..Calendar.FRIDAY).toList()
+            else (Calendar.SUNDAY..Calendar.SATURDAY).toList(),
+        )
+        val intent = Intent(AlarmClock.ACTION_SET_ALARM)
+            .putExtra(AlarmClock.EXTRA_HOUR, minutes / 60)
+            .putExtra(AlarmClock.EXTRA_MINUTES, minutes % 60)
+            .putExtra(AlarmClock.EXTRA_DAYS, days)
+            .putExtra(AlarmClock.EXTRA_MESSAGE, getString(R.string.app_name))
+            .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+        try {
+            startActivity(intent)
+            getSharedPreferences("alarm", MODE_PRIVATE).edit()
+                .putInt("minutes", minutes).putBoolean("weekdays", weekdaysOnly).apply()
+            // The Clock app needs a moment before Android reports the new alarm.
+            for (wait in longArrayOf(1500, 5000)) web.postDelayed({ refreshPage() }, wait)
+        } catch (e: ActivityNotFoundException) {
+            toast("Your phone doesn't have a Clock app that can take this. Set the alarm there yourself.")
+        }
+    }
+
+    fun chooseBackupFolder() = pick(
+        Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(
+            DocumentsContract.EXTRA_INITIAL_URI,
+            DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents"),
+        ),
+        FOLDER,
+    )
 
     fun openNotifications() = open(
         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
@@ -174,7 +220,10 @@ class MainActivity : Activity() {
         val file = data?.data
         if (resultCode != RESULT_OK || file == null) return
         try {
-            if (requestCode == SAVE) {
+            if (requestCode == FOLDER) {
+                Backups.useFolder(this, file)
+                Backups.saveIfChanged(this) { runOnUiThread { if (!isDestroyed) refreshPage() } }
+            } else if (requestCode == SAVE) {
                 val text = saving ?: throw IOException("Nothing to save")
                 val out = contentResolver.openOutputStream(file, "wt") ?: throw IOException("No file")
                 out.use { it.write(text.toByteArray()) }

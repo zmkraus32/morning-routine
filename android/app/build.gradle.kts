@@ -78,6 +78,9 @@ tasks.named("preBuild") { dependsOn(makePage) }
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // The JVM has no org.json of its own, and Android's is only a stub in unit tests.
+    testImplementation("org.json:json:20240303")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     androidTestImplementation("androidx.test:core:1.7.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

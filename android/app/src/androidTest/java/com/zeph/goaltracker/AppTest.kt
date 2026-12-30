@@ -9,14 +9,21 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.regex.Pattern
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -143,5 +150,63 @@ class AppTest {
         usageAccess("allow")
         assertEquals(true, ScreenTime.allowed(context))
         assertTrue(ScreenTime.minutes(context, yesterday) in -1..1440)
+    }
+
+    @Test fun alarmGoesToTheClockAndTheReminderFollows() {
+        Reminders.save(context, Reminders.Setting(true, 360, false, followAlarm = true))
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            app.waitFor("document.getElementById('sub').innerText.length > 0 && window.nativeApp")
+            app.js("window.nativeApp.setAlarm(340, false)")
+            val end = SystemClock.elapsedRealtime() + 30_000
+            while (Reminders.nextAlarm(context) == null && SystemClock.elapsedRealtime() < end) SystemClock.sleep(200)
+        }
+        val alarm = Instant.ofEpochMilli(Reminders.nextAlarm(context)!!).atZone(ZoneId.systemDefault())
+        assertEquals("05:40", alarm.toLocalTime().toString())
+        // The phone's own broadcast should have moved the reminder, without the app being asked.
+        val prefs = context.getSharedPreferences("reminder", 0)
+        val wanted = alarm.plusMinutes(10).toInstant().toEpochMilli()
+        val end = SystemClock.elapsedRealtime() + 20_000
+        while (prefs.getLong("waiting", 0) != wanted && SystemClock.elapsedRealtime() < end) SystemClock.sleep(200)
+        assertEquals(wanted, prefs.getLong("waiting", 0))
+        Reminders.save(context, Reminders.Setting(false, 360, true))
+    }
+
+    @Test fun backupsSaveThemselvesAndRestore() {
+        val store = Store.get(context)
+        store.replaceAll(JSONObject().put("habits/a", JSONObject("""{"id":"a","title":"First","timesPerWeek":5,"created":1,"done":[]}""")))
+        val screen = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            app.waitFor("document.getElementById('sub').innerText.includes('habit')")
+            app.js("window.nativeApp.chooseBackupFolder()")
+            screen.wait(Until.findObject(By.text(Pattern.compile("use this folder", Pattern.CASE_INSENSITIVE))), 30_000).click()
+            screen.wait(Until.findObject(By.text(Pattern.compile("allow", Pattern.CASE_INSENSITIVE))), 15_000).click()
+            app.waitFor("window.nativeApp.state().backupAt > 0")
+            assertEquals(false, Backups.status(context).failed)
+            val folder = Uri.parse(context.getSharedPreferences("backup", 0).getString("folder", null))
+            fun saved() = Backups.files(context, folder).filterKeys { it.startsWith("morning-routine-backup-") }
+            fun text() = context.contentResolver.openInputStream(saved().values.single())!!.use { it.readBytes().toString(Charsets.UTF_8) }
+            assertTrue(text().contains("First"))
+
+            // A change, then leaving the app, updates today's file without adding another.
+            store.put("habits/a", """{"id":"a","title":"Second","timesPerWeek":5,"created":1,"done":[]}""")
+            screen.pressHome()
+            val end = SystemClock.elapsedRealtime() + 20_000
+            while (!text().contains("Second") && SystemClock.elapsedRealtime() < end) SystemClock.sleep(200)
+            val copy = text()
+            assertTrue(copy.contains("Second"))
+
+            // An empty app must not replace it, and the file restores through the page.
+            store.replaceAll(JSONObject())
+            val tried = CountDownLatch(1)
+            Backups.saveIfChanged(context) { tried.countDown() }
+            assertTrue(tried.await(10, TimeUnit.SECONDS))
+            assertTrue(text().contains("Second"))
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            app.onActivity { it.giveBackup(copy) }
+            app.waitFor("document.getElementById('habits').innerText.includes('Second')")
+            saved().values.forEach { DocumentsContract.deleteDocument(context.contentResolver, it) }
+        }
+        Backups.stop(context)
+        assertEquals(false, Backups.status(context).on)
     }
 }

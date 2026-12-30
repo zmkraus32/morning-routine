@@ -12,7 +12,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.json.JSONObject
 
@@ -30,6 +32,26 @@ fun nextReminder(now: ZonedDateTime, minutes: Int, weekdaysOnly: Boolean): Zoned
     }
 }
 
+private const val MINUTE = 60_000L
+private const val AFTER_ALARM = 10 * MINUTE
+
+/**
+ * When to remind if it should follow the phone's alarm: ten minutes after it rings.
+ * Once an alarm rings, Android reports the following one instead, so a reminder already
+ * waiting for the alarm that just rang is kept. A snoozed alarm moves it later.
+ * Null means there's no morning alarm to follow.
+ */
+fun afterAlarm(now: Long, waiting: Long, nextAlarm: Long?, zone: ZoneId): Long? {
+    if (nextAlarm != null && nextAlarm > now && nextAlarm - now <= 30 * MINUTE && isMorning(nextAlarm, zone)) {
+        return nextAlarm + AFTER_ALARM
+    }
+    if (waiting > now && waiting - AFTER_ALARM <= now) return waiting
+    return nextAlarm?.takeIf { it > now && isMorning(it, zone) }?.plus(AFTER_ALARM)
+}
+
+private fun isMorning(time: Long, zone: ZoneId): Boolean =
+    Instant.ofEpochMilli(time).atZone(zone).hour in 3..11
+
 /** Titles of the morning steps not checked off yet, in order. */
 fun stepsLeft(habits: List<JSONObject>, today: Long): List<String> = habits
     .filter { it.optBoolean("morning") }
@@ -41,12 +63,17 @@ fun stepsLeft(habits: List<JSONObject>, today: Long): List<String> = habits
     .map { it.optString("title") }
 
 object Reminders {
-    data class Setting(val on: Boolean, val minutes: Int, val weekdaysOnly: Boolean)
+    data class Setting(
+        val on: Boolean,
+        val minutes: Int,
+        val weekdaysOnly: Boolean,
+        val followAlarm: Boolean = false,
+    )
 
     private fun prefs(context: Context) = context.getSharedPreferences("reminder", Context.MODE_PRIVATE)
 
     fun setting(context: Context): Setting = prefs(context).run {
-        Setting(getBoolean("on", false), getInt("minutes", 6 * 60), getBoolean("weekdays", true))
+        Setting(getBoolean("on", false), getInt("minutes", 6 * 60), getBoolean("weekdays", true), getBoolean("follow", false))
     }
 
     fun save(context: Context, setting: Setting) {
@@ -54,6 +81,8 @@ object Reminders {
             .putBoolean("on", setting.on)
             .putInt("minutes", setting.minutes)
             .putBoolean("weekdays", setting.weekdaysOnly)
+            .putBoolean("follow", setting.followAlarm)
+            .remove("waiting")
             .apply()
         schedule(context)
     }
@@ -70,10 +99,25 @@ object Reminders {
             alarms.cancel(pending)
             return
         }
-        val next = nextReminder(ZonedDateTime.now(), setting.minutes, setting.weekdaysOnly)
+        val now = ZonedDateTime.now()
+        val followed = if (setting.followAlarm) {
+            afterAlarm(
+                now.toInstant().toEpochMilli(), prefs(context).getLong("waiting", 0),
+                nextAlarm(context), now.zone,
+            )
+        } else {
+            null
+        }
+        prefs(context).edit().putLong("waiting", followed ?: 0).apply()
+        val next = followed
+            ?: nextReminder(now, setting.minutes, setting.weekdaysOnly).toInstant().toEpochMilli()
         // Inexact on purpose: it needs no special permission, but can arrive a little late.
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), pending)
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pending)
     }
+
+    /** The next alarm set in any clock app, or null. */
+    fun nextAlarm(context: Context): Long? =
+        context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
 
     fun canNotify(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java).areNotificationsEnabled() &&

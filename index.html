@@ -194,9 +194,16 @@ main{padding-block:26px 110px}
     <div class="yr"><span id="count"></span><span><button id="yprev" type="button"></button> <button id="ynext" type="button"></button></span></div></div>
   <div id="nset" hidden><h2 id="nsh">App settings</h2>
     <div id="napp">
+    <h3>Wake-up alarm</h3>
+    <div class="two" style="align-items:end"><label>Wake up at<input id="na" type="time"></label><label class="tick2"><input id="nad" type="checkbox">Weekdays only</label></div>
+    <p style="margin:10px 0"><button type="button" id="nas">Set it in my Clock app</button></p>
+    <p id="nal"></p><p class="soft">Changing the time adds a new alarm, so turn the old one off in your Clock app.</p>
+    <h3 style="margin-top:20px">Reminder and screen time</h3>
     <label class="tick2"><input id="nr" type="checkbox">Morning reminder</label>
-    <div id="nrw"><label>Around<input id="nt" type="time"></label><label class="tick2"><input id="nw" type="checkbox">Weekdays only</label><p id="noff" class="err" hidden>Notifications are turned off for this app. <button type="button" id="nnb">Turn them on</button></p></div>
-    <p id="nst"></p><p id="nsb"><button type="button" id="nsg">Turn on screen time</button></p></div>
+    <div id="nrw"><label class="tick2"><input id="nf" type="checkbox">10 minutes after my alarm</label><label><span id="ntl">Around</span><input id="nt" type="time"></label><label class="tick2"><input id="nw" type="checkbox">Weekdays only</label><p id="noff" class="err" hidden>Notifications are turned off for this app. <button type="button" id="nnb">Turn them on</button></p></div>
+    <p id="nst"></p><p id="nsb"><button type="button" id="nsg">Turn on screen time</button></p>
+    <h3 style="margin-top:20px">Automatic backup</h3><p id="nbs" role="status"></p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button type="button" id="nbf">Choose a folder</button><button type="button" id="nbx">Turn off</button></p></div>
     <p class="soft" id="nkeep">Everything here is stored only on this phone. Save a copy now and then, in case you lose or replace it.</p>
     <p><button type="button" data-restore="1">Restore a saved copy</button></p></div>
   <div id="pastwrap" hidden><h2>Past weeks</h2><div id="past" style="display:grid;gap:14px"></div></div>
@@ -467,12 +474,22 @@ if(host){
   $('setl').innerHTML=STEPS.map(([id,t,on])=>`<label class="tick2"><input id="se-${id}" type="checkbox"${on?' checked':''}>${t}</label>`).join('');
   $('setgo').onclick=()=>{const L=STEPS.filter(([id])=>$('se-'+id).checked);if(!L.length)return toast('Pick at least one step to start.');L.forEach(([id,title,,more],i)=>save('habits',{id,title,morning:true,order:i+1,timesPerWeek:5,created:today,done:[],...more}))}}
 function drawApp(empty,v){if(!host)return;$('setup').hidden=!empty;$('addh').hidden=empty;$('wk').parentElement.hidden=$('habits').hidden=empty;$('nset').hidden=false;if(v!=='review'||!phone)return;
-  const n=phone.state();$('nr').checked=n.reminder;$('nrw').hidden=!n.reminder;$('nw').checked=n.weekdays;$('noff').hidden=n.canNotify;
-  if(document.activeElement!==$('nt'))$('nt').value=[n.minutes/60|0,n.minutes%60].map(x=>String(x).padStart(2,'0')).join(':');
+  const n=phone.state(),when=t=>new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),clock=m=>[m/60|0,m%60].map(x=>String(x).padStart(2,'0')).join(':');
+  if(document.activeElement!==$('na'))$('na').value=clock(n.alarmMinutes);$('nad').checked=n.alarmWeekdays;
+  $('nal').textContent=n.nextAlarm?`Next alarm on this phone: ${when(n.nextAlarm)}`:'No alarm is set on this phone.';
+  $('nf').checked=n.follow;$('ntl').textContent=n.follow?'If no morning alarm is set, around':'Around';
+  $('nbs').textContent=!n.backupOn?'Off. Choose a folder on your phone, and the app saves a copy there after any day you log something.':n.backupFailed?'The last backup didn’t work. Choose the folder again.':n.backupAt?`Last backup: ${when(n.backupAt)}. The newest 14 are kept.`:'On. The first backup is saved when you leave the app.';
+  $('nbf').textContent=n.backupOn?'Change folder':'Choose a folder';$('nbx').hidden=!n.backupOn;
+  $('nkeep').textContent=n.backupOn?'Your data and its backups are on this phone only. Now and then, copy a backup somewhere else in case you lose the phone. Backups aren’t locked, so anyone who can open your files can read them.':'Everything here is stored only on this phone. Turn on automatic backup so uninstalling the app can’t erase it.';
+  $('nr').checked=n.reminder;$('nrw').hidden=!n.reminder;$('nw').checked=n.weekdays;$('noff').hidden=n.canNotify;
+  if(document.activeElement!==$('nt'))$('nt').value=clock(n.minutes);
   $('nst').textContent=n.screenTime?'Screen time fills in by itself each morning.':'The app can fill in your screen time by itself. Android will ask you to allow usage access for Morning Routine.';$('nsb').hidden=n.screenTime}
 if(phone){
-  const keep=()=>{const[h,m]=($('nt').value||'06:00').split(':').map(Number);phone.setReminder($('nr').checked,h*60+m,$('nw').checked);render()};
-  for(const i of['nr','nt','nw'])$(i).onchange=keep;
+  const mins=(i,d)=>{const[h,m]=($(i).value||d).split(':').map(Number);return h*60+m};
+  const keep=()=>{phone.setReminder($('nr').checked,mins('nt','06:00'),$('nw').checked,$('nf').checked);render()};
+  for(const i of['nr','nt','nw','nf'])$(i).onchange=keep;
+  $('nas').onclick=()=>phone.setAlarm(mins('na','06:00'),$('nad').checked);
+  $('nbf').onclick=()=>phone.chooseBackupFolder();$('nbx').onclick=()=>{phone.stopBackups();render()};
   $('nsg').onclick=()=>phone.openUsageAccess();$('nnb').onclick=()=>phone.openNotifications()}
 if(host){
   host.onBackup=text=>{const bad=()=>toast('That isn’t a saved copy of your tracker. Nothing was changed.');let b;try{b=JSON.parse(text)}catch{return bad()}
