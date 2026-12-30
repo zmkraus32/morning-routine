@@ -281,7 +281,8 @@ dialog form{display:grid;gap:16px}.two{display:grid;grid-template-columns:1fr 1f
   <p class="soft">Had none? Leave them at zero and save.</p>
   <h3>Phone screen time</h3>
   <div class="two"><label>Hours<input id="sh" inputmode="numeric" placeholder="3"></label><label>Minutes<input id="sm" inputmode="numeric" placeholder="20"></label></div>
-  <p class="soft">Find it in your phone’s Settings, under Digital Wellbeing. Leave it blank if you’re not sure.</p>
+  <p class="soft" id="shn">Find it in your phone’s Settings, under Digital Wellbeing. Leave it blank if you’re not sure.</p>
+  <p id="shb" hidden><button type="button" id="shg">Fill this in from my phone</button></p>
   <h3>My limits (optional)</h3>
   <div class="two"><label>Sweets a week<input id="sl" inputmode="numeric" placeholder="10"></label><label>Phone hours a day<input id="sx" inputmode="decimal" placeholder="2.5"></label></div>
   <p class="err" id="serr" role="alert" hidden>Use whole numbers, with minutes under 60. Phone hours a day can have a decimal.</p>
@@ -490,7 +491,7 @@ if(phone){
   for(const i of['nr','nt','nw','nf'])$(i).onchange=keep;
   $('nas').onclick=()=>phone.setAlarm(mins('na','06:00'),$('nad').checked);
   $('nbf').onclick=()=>phone.chooseBackupFolder();$('nbx').onclick=()=>{phone.stopBackups();render()};
-  $('nsg').onclick=()=>phone.openUsageAccess();$('nnb').onclick=()=>phone.openNotifications()}
+  $('nsg').onclick=$('shg').onclick=()=>phone.openUsageAccess();$('nnb').onclick=()=>phone.openNotifications()}
 if(host){
   host.onBackup=text=>{const bad=()=>toast('That isn’t a saved copy of your tracker. Nothing was changed.');let b;try{b=JSON.parse(text)}catch{return bad()}
     if(!Array.isArray(b?.habits)||!Array.isArray(b.goals))return bad();
@@ -535,7 +536,13 @@ const day=i=>{const d=$(i).value.split('-').map(Number);return d.length===3?dayN
 function health(){const x=find('health','d'+day('vd'));for(const[i,k]of[['vs','sleep'],['vr','rhr'],['vt','steps'],['vw','weight']])$(i).value=x?.[k]!=null?num(x[k]):''}
 $('vd').onchange=health;
 function linked(){const on=!!$('gs').value;$('guw').hidden=on;$('gfw').hidden=!on;$('ghelp').textContent=on?'This goal fills in by itself as you log. Set the target you want to reach.':'Leave the target blank to track by milestones. Leave both blank for a goal you just mark as done.'}
-const sweetDay=()=>{const x=find('days','d'+day('sy'))?.sweets;$('sc').value=x?.candy||0;$('ss').value=x?.soda||0;$('sd').value=x?.dessert||0;const m=find('days','d'+day('sy'))?.screen??(day('sy')!=null?window.nativeApp?.screenMinutes(day('sy')):null);$('sh').value=m!=null?Math.floor(m/60):'';$('sm').value=m!=null?m%60:'';$('dst').textContent=day('sy')===today-1?'How was yesterday?':'Sweets and screen time'};
+// In the Android app, says where the screen time came from, or offers to turn it on.
+const SHN=$('shn').textContent;
+function screenNote(){const p=window.nativeApp;if(!p)return;const on=p.state().screenTime,got=on&&day('sy')!=null&&p.screenMinutes(day('sy'))!=null;
+  $('shb').hidden=on;$('shn').textContent=got?'Filled in from your phone. Change it if it looks wrong.':on?'Your phone has no screen time for that day. You can type it in or leave it blank.':'The app can fill this in for you. Tap below, choose Morning Routine and turn on usage access. If Android says the setting is restricted, open the app’s App info page, tap the three dots and choose Allow restricted settings.'}
+// Back from Android's settings with the form still open: fill in what's blank and keep the rest.
+function fillScreen(){if(!window.nativeApp||!$('ds').open||day('sy')==null)return;const m=window.nativeApp.screenMinutes(day('sy'));if(m!=null&&!$('sh').value.trim()&&!$('sm').value.trim()){$('sh').value=Math.floor(m/60);$('sm').value=m%60}screenNote()}
+const sweetDay=()=>{const x=find('days','d'+day('sy'))?.sweets;$('sc').value=x?.candy||0;$('ss').value=x?.soda||0;$('sd').value=x?.dessert||0;const m=find('days','d'+day('sy'))?.screen??(day('sy')!=null?window.nativeApp?.screenMinutes(day('sy')):null);$('sh').value=m!=null?Math.floor(m/60):'';$('sm').value=m!=null?m%60:'';screenNote();$('dst').textContent=day('sy')===today-1?'How was yesterday?':'Sweets and screen time'};
 $('sy').onchange=sweetDay;
 $('fs').onsubmit=e=>{e.preventDefault();const d=day('sy'),whole=i=>{const v=$(i).value.trim();return v===''?0:/^\d{1,3}$/.test(v)?+v:NaN},[c,o,t,l,sh,sm]=['sc','ss','sd','sl','sh','sm'].map(whole),sx=opt('sx');if(d==null)return;if([c,o,t,l,sh,sm].some(Number.isNaN)||sh>24||sm>59||sx!=null&&!(sx>=0&&sx<=24)){$('serr').hidden=false;return}
   const{screen,...rest}=find('days','d'+d)||{id:'d'+d,day:d},rec={...rest,sweets:{candy:c,soda:o,dessert:t}};if($('sh').value.trim()||$('sm').value.trim())rec.screen=sh*60+sm;save('days',rec);
@@ -605,7 +612,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 let dirty=false,wt;const flush=()=>{clearTimeout(wt);if(!dirty||!ready)return;dirty=false;const w=monday(today);save('reviews',{id:'w'+w,week:w,wentWell:$('well').value,nextFocus:$('next').value})};
 for(const i of['well','next']){$(i).oninput=()=>{dirty=true;$('saved').textContent='Saving';clearTimeout(wt);wt=setTimeout(flush,800)};$(i).onblur=flush}
-document.addEventListener('visibilitychange',()=>{flush();if(now()!==today){today=now();off=0;year=D(today).getUTCFullYear()}render()});
+document.addEventListener('visibilitychange',()=>{flush();fillScreen();if(now()!==today){today=now();off=0;year=D(today).getUTCFullYear()}render()});
 
 // Same layout as the Android app's backup file, so it can be restored there.
 const backup=()=>JSON.stringify({version:1,habits:all('habits'),goals:all('goals').map(live),readings:all('readings'),activities:all('activities'),health:all('health'),projects:all('projects'),days:all('days'),books:all('books'),reviews:all('reviews').map(({week,wentWell,nextFocus})=>({week,wentWell,nextFocus}))},null,2);

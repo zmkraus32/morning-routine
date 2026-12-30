@@ -24,7 +24,7 @@ window.Native = {
   loadAll: () => JSON.stringify(kept), put: (p, b) => { kept[p] = JSON.parse(b); return keep() },
   remove: p => { delete kept[p]; return keep() },
   replaceAll: t => { for (const k in kept) delete kept[k]; Object.assign(kept, JSON.parse(t)); return keep() },
-  state: () => JSON.stringify(st), screenMinutes: d => d === %d ? 135 : -1,
+  state: () => JSON.stringify(st), screenMinutes: d => st.screenTime && d === %d ? 135 : -1,
   setReminder: (reminder, minutes, weekdays, follow) => { Object.assign(st, { reminder, minutes, weekdays, follow }); sessionStorage.st = JSON.stringify(st) },
   saveFile: (n, t) => { window.saved = t }, pickBackup: () => calls.push('pick'),
   setAlarm: (m, w) => { calls.push(['alarm', m, w]); Object.assign(st, { alarmMinutes: m, alarmWeekdays: w, nextAlarm: Date.UTC(2027, 0, 6, 10, 45) }) },
@@ -62,6 +62,26 @@ with sync_playwright() as p:
     assert not pg.is_visible("#setup")
     pg.click("#c-check")
     assert (pg.input_value("#sh"), pg.input_value("#sm")) == ("2", "15")
+    assert "Filled in from your phone" in pg.inner_text("#shn") and not pg.is_visible("#shg")
+    pg.click("#ds [data-x]")
+    pg.evaluate("st.screenTime = false")                     # before usage access is turned on
+    pg.click("#c-check")
+    assert pg.input_value("#sh") == "" and "usage access" in pg.inner_text("#shn")
+    pg.click("[data-n=sc][data-by='1']")
+    pg.click("#shg")
+    assert pg.evaluate("calls").count("usage") == 1
+    pg.screenshot(path=str(HERE / "out/native-checkin.png"))
+    pg.evaluate("st.screenTime = true; document.dispatchEvent(new Event('visibilitychange'))")
+    assert (pg.input_value("#sh"), pg.input_value("#sm"), pg.input_value("#sc")) == ("2", "15", "1")
+    pg.fill("#sh", "1")                                      # a correction is never overwritten
+    pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    assert pg.input_value("#sh") == "1"
+    pg.fill("#sh", "2")
+    pg.fill("#sy", "2027-01-02")
+    pg.dispatch_event("#sy", "change")
+    assert pg.input_value("#sh") == "" and "no screen time for that day" in pg.inner_text("#shn")
+    pg.fill("#sy", "2027-01-04")
+    pg.dispatch_event("#sy", "change")
     pg.click("#fs .main")
     pg.wait_for_function("document.querySelector('#morning').innerText.includes('2 h 15 min')")
     pg.reload()
