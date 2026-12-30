@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.click("#am-b");assert pg.input_value("#bb")=="Matthew" and pg.input_value("#b1")=="1"
     pg.fill("#bn","Genealogy");pg.fill("#bp","Thank you <b>Lord</b>\nfor today");pg.screenshot(path="out/4e.png");pg.click("#fb .main");go()
     assert "prayer saved" in T("#morning") and "1 of 260 chapters, 1 today" in T("#morning"),T("#morning")
-    pg.click("#n-bible");go();pg.select_option("#kbook","Genesis");go();pg.click("#ch-1");pg.click("#fb .main");go()
+    pg.evaluate("location.hash='bible'");go();pg.select_option("#kbook","Genesis");go();pg.click("#ch-1");pg.click("#fb .main");go()
     pg.fill("#bq","lord");go();assert pg.locator("#blist article").count()==1 and "Thank you <b>Lord</b>" in T("#blist");pg.fill("#bq","");go();pg.screenshot(path="out/4b.png")
     pg.click("[data-open=b]");pg.select_option("#bb","");pg.fill("#bp","Only a prayer");pg.click("#fb .main");go();assert "Only a prayer" in T("#blist")
     pg.click("#n-goals");go();assert "1 of 260 chapters" in T("#goals"),T("#goals")

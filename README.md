@@ -21,7 +21,7 @@ Tap **Review > Send feedback** to send a message to whoever shared this with you
 - `browser.js` saves data in the browser, and `sw.js` lets the site open offline. GitHub Pages serves the site from the `main` branch.
 - `android/` is the app. It copies in `index.html` when it's built, saves data in a database on the phone, and adds a wake-up alarm, a morning reminder, automatic screen time and automatic backups to a folder on the phone. It has no internet permission.
 - `tools/claude_page.py` makes a single-file version for use as a private Claude artifact.
-- `tests/` checks all three in Chrome: `pip install playwright`, then `python tests/run.py`.
+- `tests/` checks all three in Chrome: `pip install playwright`, then `python tests/run.py`. GitHub runs them on every push and pull request.
 
 Each push that changes the app or the page is built and tested on an Android emulator. Pushes to `main` post a new release, signed with the key in the `SIGNING_KEY` secret. Changing that key would stop updates from installing over the current app.
 

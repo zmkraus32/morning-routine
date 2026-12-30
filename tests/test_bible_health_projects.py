@@ -29,17 +29,17 @@ with sync_playwright() as p:
         shot("today",name=="w")
         pg.click("#am-z");assert pg.input_value("#ak")=="Zwift ride";pg.fill("#am","40");pg.click("#fa .main");go()
         assert "All done" in pg.inner_text("#morning") and "Zwift ride, 40 min" in pg.inner_text("#morning")
-        pg.click("#n-bible");go();assert "3 of 1,189 chapters" in pg.inner_text("#sub"),pg.inner_text("#sub");shot("bible")
+        pg.evaluate("location.hash='bible'");go();assert "3 of 1,189 chapters" in pg.inner_text("#sub"),pg.inner_text("#sub");shot("bible")
         pg.click("#ch-4");assert pg.input_value("#b1")=="4";pg.click("#fb .main");go();assert "4 of 1,189" in pg.inner_text("#sub")
         pg.fill("#bq","nicodemus");go();assert pg.locator("#blist article").count()==1;pg.fill("#bq","");go()
         pg.locator("#blist [data-eb]").first.click();pg.click("#bdel");go();assert day in pg.evaluate("S.habits.bible.done")
         pg.locator("#blist [data-eb]").first.click();pg.click("#bdel");go();assert pg.evaluate("S.habits.bible.done")==[];pg.click("#tu");go();assert pg.evaluate("S.habits.bible.done")==[day]
-        pg.click("#n-health");go();assert "Zwift ride" in pg.inner_text("#acts");pg.click("#acts [data-xa]");go();assert pg.evaluate("S.habits.move.done")==[];pg.click("#tu");go();assert pg.evaluate("S.habits.move.done")==[day] and "40 min" in pg.inner_text("#acts")
+        pg.evaluate("location.hash='health'");go();assert "Zwift ride" in pg.inner_text("#acts");pg.click("#acts [data-xa]");go();assert pg.evaluate("S.habits.move.done")==[];pg.click("#tu");go();assert pg.evaluate("S.habits.move.done")==[day] and "40 min" in pg.inner_text("#acts")
         pg.click("[data-open=v]");pg.fill("#vs","7.5");pg.fill("#vr","54");pg.click("#fv .main");go();assert "7.5 h" in pg.inner_text("#hsum");shot("health",True)
         pg.click("[data-open=v]");assert pg.input_value("#vr")=="54";pg.click("#dv [data-x]")
-        pg.click("#n-projects");go();pg.click("[data-open=p]");pg.fill("#pt","Paint the hallway");pg.fill("#pk","Buy paint\nTape trim");pg.fill("#pb","200");pg.fill("#pp","245.5");pg.click("#fp .main");go()
+        pg.evaluate("location.hash='projects'");go();pg.click("[data-open=p]");pg.fill("#pt","Paint the hallway");pg.fill("#pk","Buy paint\nTape trim");pg.fill("#pb","200");pg.fill("#pp","245.5");pg.click("#fp .main");go()
         pg.locator("[data-pt]").first.click();go();t=pg.inner_text("#plist");assert "In progress" in t and "$245.50 spent of $200" in t,t;shot("projects")
         pg.click("#n-review");go();assert "Chapters read" in pg.inner_text("#sum");pg.click("#dl");go(50);open("out/backup.json","w").write(pg.evaluate("SAVED.data"))
         for v in ["today","bible","health","projects","goals","review"]:
-            pg.click("#n-"+v);go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w,v
+            pg.evaluate(f"location.hash='{v}'");go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w,v
         print(name,"ok",errs,"nav",pg.evaluate("[document.querySelector('nav').scrollWidth,document.querySelector('nav').clientWidth]"));assert not errs;c.close()

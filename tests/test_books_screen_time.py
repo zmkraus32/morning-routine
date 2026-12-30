@@ -28,14 +28,14 @@ with sync_playwright() as p:
         pg.click("#c-sweets");assert pg.input_value("#sm")=="10" and pg.input_value("#sx")=="2.5";pg.fill("#sh","2");pg.click("#fs .main");go();assert "Within your limit" in T("#morning") and "1 of 300 days" in T("#morning")
         pg.click("#c-sweets");pg.fill("#sh","");pg.fill("#sm","");pg.click("#fs .main");go();assert "screen" not in pg.evaluate(f"S.days.d{T0-1}")
         pg.click("#c-sweets");pg.fill("#sh","2");pg.click("#fs .main");go()
-        pg.click("#n-bible");pg.click("#v-bible .seg a[href='#books']");go();assert pg.get_attribute("#n-bible","aria-current")=="page" and T("#title")=="Books"
+        pg.evaluate("location.hash='bible'");go();pg.click("#sg-books");go();assert pg.get_attribute("#n-track","aria-current")=="page" and T("#title")=="Books"
         for ti,st in (("Reading Now","Reading"),("Someday <i>x</i>","Want to read"),("Dune","Finished")):
             pg.click("#v-books [data-open=k]");pg.fill("#kt",ti);pg.select_option("#ks",st);pg.click("#fk .main");go()
         assert "1 finished in 2027, 1 in progress" in T("#sub") and "Someday <i>x</i>" in T("#kwant")
         pg.click("#know [data-f=kp]");pg.fill("#kp","140");pg.click("#fk .main");assert pg.is_visible("#kerr");pg.fill("#kp","45");pg.click("#fk .main");go();assert "45% read" in T("#know")
         pg.click("#kwant [data-st]");go();pg.screenshot(path=f"out/9{w}.png",full_page=True);pg.click("#know [data-fi] >> nth=0");go();assert "2 finished in 2027" in T("#sub")
         pg.click("#n-goals");go();assert "2 of 12 books" in T("#goals") and "Books list" in T("#goals")
-        pg.click("#n-health");go();pg.select_option("#metric","screen");go();assert "From 2 to 2" in T("#cnote") and "2 h" in T("#hsum"),T("#cnote")
+        pg.evaluate("location.hash='health'");go();pg.select_option("#metric","screen");go();assert "From 2 to 2" in T("#cnote") and "2 h" in T("#hsum"),T("#cnote")
         pg.click("#n-review");go();assert "Phone, daily average" in T("#sum") and "Books finished" in T("#sum")
         for v in("books","health"):
             pg.evaluate(f"location.hash='{v}'");go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w,v

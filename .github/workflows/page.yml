@@ -1,0 +1,22 @@
+name: Website
+
+# Changes to index.html are tested by the Android workflow, which uses the same page.
+on:
+  push:
+    paths: ["browser.js", "sw.js", "manifest.webmanifest", "tests/**", "tools/**", ".github/workflows/page.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the page
+        run: |
+          pip install --quiet playwright
+          python tests/run.py

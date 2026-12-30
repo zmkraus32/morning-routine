@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.click("#rough");go();assert "4 of 7" in T("#morning")
         pg.click("#c-focus");assert pg.locator("#fol option").count()==1;pg.fill("#fo","Ship <b>it</b>");pg.click("#ff .main");go()
         assert "Ship <b>it</b>" in T("#one") and "5 of 7" in T("#morning");pg.click("#one-t");go();assert "done" in T("#one")
-        pg.click("#n-bible");go();assert "5 of 260 New Testament" in T("#sub") and "Matthew 6" in T("#upnext") and pg.locator("#chap .rd").count()==5
+        pg.evaluate("location.hash='bible'");go();assert "5 of 260 New Testament" in T("#sub") and "Matthew 6" in T("#upnext") and pg.locator("#chap .rd").count()==5
         assert pg.input_value("#kbook")=="Matthew";pg.screenshot(path=f"out/6{w}b.png")
         pg.click("#ch-2");assert T("#dbt")=="Edit entry";pg.click("#db [data-x]");pg.click("#ch-9");assert pg.input_value("#b1")=="9";pg.click("#db [data-x]")
         pg.click("#kprev");go();assert pg.input_value("#kbook")=="Malachi";pg.select_option("#kbook","Psalms");go();assert pg.locator("#chap .chs button").count()==30;pg.click("#rg-4");go();assert pg.is_visible("#ch-150")
@@ -36,5 +36,5 @@ with sync_playwright() as p:
         pg.click("#n-review");go();assert "Main things finished" in T("#sum")
         pg.click("#n-today");go();pg.click("#eh-dog");assert pg.is_checked("#hs");pg.click("#dh [data-x]")
         for v in("today","bible"):
-            pg.click("#n-"+v);go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w
+            pg.evaluate(f"location.hash='{v}'");go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w
         assert not errs,errs;print(w,"ok")

@@ -29,7 +29,7 @@ with sync_playwright() as p:
         assert pg.evaluate(f"S.days.d{T0-1}.sweets")=={"candy":2,"soda":1,"dessert":0}
         pg.click("#c-sweets");assert pg.input_value("#sc")=="2" and pg.input_value("#sl")=="8";pg.fill("#sd","7");pg.click("#fs .main");go();assert "2 over your limit" in T("#morning") and "7 desserts" in T("#morning")
         pg.screenshot(path=f"out/8{w}.png",full_page=True)
-        pg.click("#n-health");go();assert "10 of 8" in T("#hsum").replace("\n"," "),T("#hsum");pg.select_option("#metric","sweets");go();assert "From 1 to 10" in T("#cnote")
+        pg.evaluate("location.hash='health'");go();assert "10 of 8" in T("#hsum").replace("\n"," "),T("#hsum");pg.select_option("#metric","sweets");go();assert "From 1 to 10" in T("#cnote")
         pg.click("#v-health [data-open=s]");pg.fill("#sc","x");pg.click("#fs .main");assert pg.is_visible("#serr");pg.click("#ds [data-x]")
         pg.click("#n-review");go();assert "10 of 8" in T("#sum")
         assert not errs and pg.evaluate("document.documentElement.scrollWidth")<=w,errs;print(w,"ok")

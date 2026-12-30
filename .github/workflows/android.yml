@@ -24,6 +24,13 @@ jobs:
         working-directory: android
     steps:
       - uses: actions/checkout@v4
+      # First, because it's quick: nothing gets built or released if the page is broken.
+      - name: Test the page
+        working-directory: .
+        run: |
+          pip install --quiet playwright
+          python tests/run.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

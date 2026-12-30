@@ -29,7 +29,7 @@ with sync_playwright() as p:
             pg.click("#am-b");pg.select_option("#bb","Genesis");pg.select_option("#b1","1");pg.select_option("#b2","4");pg.click("#fb .main");go()
             assert "4 of 1189 chapters, 4 today" in T("#morning"),T("#morning")
             pg.click("#am-z");pg.fill("#am","45");pg.click("#fa .main");go();assert "1 of 260 workouts, 1 today" in T("#morning"),T("#morning")
-            pg.click("#n-projects");pg.click("[data-open=p]");pg.fill("#pt","Hall");pg.select_option("#ps","Done");pg.click("#fp .main");go()
+            pg.evaluate("location.hash='projects'");pg.click("[data-open=p]");pg.fill("#pt","Hall");pg.select_option("#ps","Done");pg.click("#fp .main");go()
             pg.click("#n-goals");go();g=T("#goals");assert "1 of 4 projects" in g and "morning routine" in g and "Projects tab" in g,g
             assert pg.locator("#l-a").count()==0
             pg.click("#addg");pg.fill("#gt","Stretch 300 days");pg.select_option("#gs","habit:pray");pg.click("#fg .main");assert pg.is_visible("#gerr")
@@ -39,5 +39,5 @@ with sync_playwright() as p:
             pg.screenshot(path=f"out/3{name}-goals.png")
         pg.click("#n-today");go();pg.evaluate("document.querySelector('#toast').hidden=true");pg.screenshot(path=f"out/3{name}.png",full_page=True)
         for v in ["today","goals"]:
-            pg.click("#n-"+v);go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w
+            pg.evaluate(f"location.hash='{v}'");go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w
         assert not errs,errs;print(name,"ok");c.close()
