@@ -48,7 +48,7 @@ with sync_playwright() as p:
     other.wait_for_function("document.querySelector('#sum').innerText.includes('Eat breakfast\\n1 of 5')")
 
     pg.click("#n-review")
-    pg.evaluate("window.shared = []; navigator.share = async d => { shared.push(d.text) }")
+    pg.evaluate("window.shared = []; navigator.share = async d => { shared.push(d.text) }; 0")
     pg.click("#fbk")
     pg.wait_for_function("shared.length")
     assert pg.evaluate("shared[0]").startswith("Morning Routine feedback (website from ") and not pg.is_visible("#updb")
