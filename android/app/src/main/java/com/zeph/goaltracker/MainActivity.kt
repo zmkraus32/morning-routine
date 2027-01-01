@@ -185,8 +185,10 @@ class MainActivity : Activity() {
         Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
     )
 
-    fun openDownloads() = open(
-        Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOADS)).addCategory(Intent.CATEGORY_BROWSABLE),
+    fun openDownloads() = openPage(DOWNLOADS)
+
+    fun openPage(address: String) = open(
+        Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE),
     )
 
     fun share(text: String) = open(

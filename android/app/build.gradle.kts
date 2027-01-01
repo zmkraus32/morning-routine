@@ -12,7 +12,9 @@ val pageDir = layout.buildDirectory.dir("generated/page")
 val makePage = tasks.register("makePage") {
     val source = rootProject.file("../index.html")
     val fonts = rootProject.file("../fonts.css")
+    val bible = rootProject.file("../bible")
     inputs.files(source, fonts)
+    inputs.dir(bible)
     outputs.dir(pageDir)
     doLast {
         val site = Regex("<!-- site:.*?<!-- /site -->", RegexOption.DOT_MATCHES_ALL)
@@ -23,6 +25,7 @@ val makePage = tasks.register("makePage") {
         out.parentFile.mkdirs()
         out.writeText(site.replace(html) { local })
         fonts.copyTo(out.resolveSibling("fonts.css"), overwrite = true)
+        bible.copyRecursively(out.resolveSibling("bible"), overwrite = true)
     }
 }
 

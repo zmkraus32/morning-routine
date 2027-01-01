@@ -3,7 +3,7 @@ name: Website
 # Changes to index.html are tested by the Android workflow, which uses the same page.
 on:
   push:
-    paths: ["browser.js", "sw.js", "manifest.webmanifest", "tests/**", "tools/**", ".github/workflows/page.yml"]
+    paths: ["browser.js", "bible/**", "sw.js", "manifest.webmanifest", "tests/**", "tools/**", ".github/workflows/page.yml"]
   pull_request:
   workflow_dispatch:
 

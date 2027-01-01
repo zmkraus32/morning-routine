@@ -9,6 +9,8 @@ Pick the steps you want in your morning and check them off each day. Yearly goal
 
 Goals can start from a template. The Bible reading plans cover the New Testament and Psalms in a year, or the whole Bible in one year or two, and tell you what to read each day. Each plan can go straight through or by topic. The topics are this app's own arrangement and use every chapter once.
 
+The whole Berean Standard Bible is built in, so you can read each day's chapters without a connection. Its text is in the [public domain](https://berean.bible/licensing.htm). `bible/` is made by `tools/make_bible.py`, and the current copy is the July 31, 2026 revision. The NLT, ESV and NKJV are copyrighted, so the app links to them on bible.com instead of including them.
+
 ## Your data
 
 Everything you log stays on your own device, in your browser or in the app. Nothing is sent anywhere, and nobody else can see it. It doesn't sync between devices, and clearing your browser's site data or uninstalling the app erases it. Use **Review > Save a copy of my data** to keep a backup, or to move from the website to the app.

@@ -71,6 +71,14 @@ class Native(private val activity: MainActivity, private val store: Store) {
     @JavascriptInterface
     fun openDownloads() = activity.runOnUiThread { activity.openDownloads() }
 
+    /** Opens a chapter in another translation, in the Bible app or the browser. */
+    @JavascriptInterface
+    fun openBible(version: Int, passage: String) {
+        if (Regex("[1-3A-Z]{3}\\.\\d{1,3}\\.[A-Z]{3,4}").matches(passage)) {
+            activity.runOnUiThread { activity.openPage("https://www.bible.com/bible/$version/$passage") }
+        }
+    }
+
     /** Waits another two weeks before suggesting an update. */
     @JavascriptInterface
     fun askLater() = activity.getSharedPreferences("updates", 0).edit()

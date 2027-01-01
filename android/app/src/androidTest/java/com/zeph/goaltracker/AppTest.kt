@@ -210,6 +210,32 @@ class AppTest {
         assertEquals(false, Backups.status(context).on)
     }
 
+    @Test fun readsTheBibleOfflineAndLinksToOthers() {
+        val tools = InstrumentationRegistry.getInstrumentation()
+        val blocked = Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            app.waitFor("document.getElementById('sub') && window.nativeApp")
+            app.js("location.hash = 'read-REV-22'")
+            app.waitFor("document.getElementById('rdt').innerText.includes('The grace of the Lord Jesus')")
+            app.js("location.hash = 'read-PSA-23'")
+            app.waitFor("document.getElementById('rdt').innerText.includes('is my shepherd')")
+            val pages = tools.addMonitor(
+                IntentFilter(Intent.ACTION_VIEW).apply {
+                    addCategory(Intent.CATEGORY_BROWSABLE)
+                    addDataScheme("https")
+                    addDataAuthority("www.bible.com", null)
+                },
+                blocked, true,
+            )
+            app.js("document.querySelector('#rdv a').click()")
+            val end = SystemClock.elapsedRealtime() + 15_000
+            while (pages.hits == 0 && SystemClock.elapsedRealtime() < end) SystemClock.sleep(100)
+            assertEquals(1, pages.hits)
+            tools.removeMonitor(pages)
+            app.waitFor("document.getElementById('title').textContent === 'Psalm 23'")
+        }
+    }
+
     @Test fun feedbackAndUpdatesLeaveTheApp() {
         val tools = InstrumentationRegistry.getInstrumentation()
         val blocked = Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)

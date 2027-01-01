@@ -8,6 +8,7 @@ shutil.rmtree(OUT, ignore_errors=True)
 SITE = ["index.html", "browser.js", "sw.js", "fonts.css", "manifest.webmanifest", "icon-192.png", "icon-512.png"]
 (OUT / "morning-routine").mkdir(parents=True)
 for name in SITE: shutil.copy(HERE.parent / name, OUT / "morning-routine")
+shutil.copytree(HERE.parent / "bible", OUT / "morning-routine/bible")
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -78,8 +79,16 @@ with sync_playwright() as p:
     pg.evaluate("navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)")
     wait(pg, "navigator.serviceWorker.controller")
     pg.reload()
+    pg.goto(URL + "#read-GEN-1")
+    wait(pg, "document.querySelector('#rdt').innerText.includes('In the beginning God created')")
+    pg.click("#rds")
+    wait(pg, "document.querySelector('#rdn').innerText.includes('whole Bible is saved')")
+    assert not pg.is_visible("#rds")
     server.shutdown(); server.server_close()
+    pg.goto(URL + "#read-REV-22")          # a book that was never opened while online
     pg.reload()
+    wait(pg, "document.querySelector('#rdt').innerText.includes('The grace of the Lord Jesus')")
+    pg.goto(URL + "#today"); pg.reload()
     wait(pg, "document.querySelector('#morning').innerText.includes('2 of 4 done')")
     assert not errs, errs
     b.close()
