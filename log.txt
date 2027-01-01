@@ -1,0 +1,65 @@
+--------- beginning of main
+01-01 18:25:57.686  1209  2359 W chromium: [0101/182557.672788:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 18:25:58.661  1509  2408 W chromium: [0101/182558.660998:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 18:25:58.663  1509  2403 W chromium: [0101/182558.663083:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 18:25:58.663  1509  2403 W chromium: 
+01-01 18:25:58.904  1320  1978 W chromium: [0101/182558.904479:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 18:25:58.926  1209  2359 W chromium: [0101/182558.926786:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 18:25:59.382  1509  2402 W chromium: [0101/182558.969263:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 18:26:06.674  2747  2826 I TestRunner: run started: 8 tests
+01-01 18:26:06.675  2747  2826 I TestRunner: started: feedbackAndUpdatesLeaveTheApp(com.zeph.goaltracker.AppTest)
+01-01 18:26:07.830  2747  2897 I chromium: [0101/182607.826293:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 18:26:07.834  2747  2897 I chromium: [0101/182607.834300:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 18:26:08.069  2747  2908 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+01-01 18:26:08.699  2913  2974 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:08.699  2913  2974 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:09.250  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:13.367  1509  3299 W chromium: [0101/182613.367939:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+01-01 18:26:13.367  1509  3299 W chromium: 
+01-01 18:26:15.670  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (2913) crash detected (code -1).
+01-01 18:26:15.925  2747  2826 I TestRunner: finished: feedbackAndUpdatesLeaveTheApp(com.zeph.goaltracker.AppTest)
+01-01 18:26:15.992  2747  2826 I TestRunner: started: alarmGoesToTheClockAndTheReminderFollows(com.zeph.goaltracker.AppTest)
+01-01 18:26:17.744  3461  3491 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:17.744  3461  3491 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:17.841  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:17.861  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:20.083  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (3461) crash detected (code -1).
+01-01 18:26:20.139  2747  2826 I TestRunner: finished: alarmGoesToTheClockAndTheReminderFollows(com.zeph.goaltracker.AppTest)
+01-01 18:26:20.169  2747  2826 I TestRunner: started: screenTimeNeedsPermissionAndThenReads(com.zeph.goaltracker.AppTest)
+01-01 18:26:20.337  2747  2826 I TestRunner: finished: screenTimeNeedsPermissionAndThenReads(com.zeph.goaltracker.AppTest)
+01-01 18:26:20.338  2747  2826 I TestRunner: started: restoresLogsAndKeepsData(com.zeph.goaltracker.AppTest)
+01-01 18:26:21.763  3595  3649 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:21.765  3595  3649 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:21.922  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:23.199  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:26.866  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (3595) crash detected (code -1).
+01-01 18:26:27.688  3841  3855 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:27.688  3841  3855 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:27.797  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:30.250  2747  2826 I TestRunner: finished: restoresLogsAndKeepsData(com.zeph.goaltracker.AppTest)
+01-01 18:26:30.261  2747  2826 I TestRunner: started: readsTheBibleOfflineAndLinksToOthers(com.zeph.goaltracker.AppTest)
+01-01 18:26:30.372  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (3841) crash detected (code -1).
+01-01 18:26:31.447  1509  3983 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 18:26:31.447  1509  3983 I chromium: [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+01-01 18:26:31.475  3947  3972 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:31.480  3947  3972 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:31.566  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:33.505  2747  2826 I TestRunner: finished: readsTheBibleOfflineAndLinksToOthers(com.zeph.goaltracker.AppTest)
+01-01 18:26:33.509  2747  2826 I TestRunner: started: reminderShowsTheNextStep(com.zeph.goaltracker.AppTest)
+01-01 18:26:34.106  2747  2826 I TestRunner: finished: reminderShowsTheNextStep(com.zeph.goaltracker.AppTest)
+01-01 18:26:34.115  2747  2826 I TestRunner: started: chosenColorsReachTheScreenEdges(com.zeph.goaltracker.AppTest)
+01-01 18:26:34.350  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (3947) crash detected (code -1).
+01-01 18:26:35.391  4077  4091 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:35.392  4077  4091 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:35.459  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:37.729  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (4077) crash detected (code -1).
+01-01 18:26:37.936  2747  2826 I TestRunner: finished: chosenColorsReachTheScreenEdges(com.zeph.goaltracker.AppTest)
+01-01 18:26:37.938  2747  2826 I TestRunner: started: backupsSaveThemselvesAndRestore(com.zeph.goaltracker.AppTest)
+01-01 18:26:39.153  4125  4144 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+01-01 18:26:39.153  4125  4144 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+01-01 18:26:39.245  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:39.260  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:47.108  2747  2747 I chromium: [INFO:CONSOLE(1)] "Uncaught TypeError: Cannot read properties of null (reading 'innerText')", source: file:///android_asset/index.html (1)
+01-01 18:26:48.675  2747  2747 E chromium: [ERROR:aw_browser_terminator.cc(154)] Renderer process (4125) crash detected (code -1).
+01-01 18:26:48.712  2747  2826 I TestRunner: finished: backupsSaveThemselvesAndRestore(com.zeph.goaltracker.AppTest)
+01-01 18:26:48.726  2747  2826 I TestRunner: run finished: 8 tests, 0 failed, 0 ignored
