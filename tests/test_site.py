@@ -49,13 +49,18 @@ with sync_playwright() as p:
     wait(pg, "document.querySelector('#morning').innerText.includes('1 of 4 done')")
 
     other = c.new_page()                       # a second tab follows along
-    other.goto(URL + "#review")
+    other.goto(URL + "#profile")
     other.wait_for_selector("#nset")
-    assert "only in this browser" in other.inner_text("#nset") and not other.is_visible("#nr")
+    assert "only in this browser" in other.inner_text("#v-profile") and not other.is_visible("#nr")
+    other.evaluate("location.hash = 'review'")
     pg.click("#c-eat")
     wait(other, "document.querySelector('#sum').innerText.includes('Eat breakfast\\n1 of 5')")
 
-    pg.click("#n-review")
+    pg.click("#n-me")
+    pg.fill("#pname", "Sam"); pg.press("#pname", "Enter"); pg.click("#pth-dark")
+    pg.reload()
+    wait(pg, "document.querySelector('#n-me').innerText === 'S' && document.documentElement.dataset.theme === 'dark'")
+    assert pg.input_value("#pname") == "Sam"
     pg.evaluate("window.shared = []; navigator.share = async d => { shared.push(d.text) }; 0")
     pg.click("#fbk")
     wait(pg, "shared.length")

@@ -39,7 +39,7 @@ with sync_playwright() as p:
         pg.click("[data-open=v]");assert pg.input_value("#vr")=="54";pg.click("#dv [data-x]")
         pg.evaluate("location.hash='projects'");go();pg.click("[data-open=p]");pg.fill("#pt","Paint the hallway");pg.fill("#pk","Buy paint\nTape trim");pg.fill("#pb","200");pg.fill("#pp","245.5");pg.click("#fp .main");go()
         pg.locator("[data-pt]").first.click();go();t=pg.inner_text("#plist");assert "In progress" in t and "$245.50 spent of $200" in t,t;shot("projects")
-        pg.click("#n-review");go();assert "Chapters read" in pg.inner_text("#sum");pg.click("#dl");go(50);open("out/backup.json","w").write(pg.evaluate("SAVED.data"))
+        pg.click("#n-review");go();assert "Chapters read" in pg.inner_text("#sum");pg.click("#n-me");go(50);pg.click("#dl");go(50);open("out/backup.json","w").write(pg.evaluate("SAVED.data"))
         for v in ["today","bible","health","projects","goals","review"]:
             pg.evaluate(f"location.hash='{v}'");go(50);assert pg.evaluate("document.documentElement.scrollWidth")<=w,v
         print(name,"ok",errs,"nav",pg.evaluate("[document.querySelector('nav').scrollWidth,document.querySelector('nav').clientWidth]"));assert not errs;c.close()

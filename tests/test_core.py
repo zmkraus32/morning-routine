@@ -73,10 +73,10 @@ with sync_playwright() as p:
         pg.click("#tu"); go(200); assert "Run a 5K" in pg.inner_text("#goals")
         pg.click("#n-review"); go(50); pg.type("#well", "Kept reading"); go(1200)
         assert [r["wentWell"] for r in pg.evaluate("Object.values(S.reviews)")] == ["Kept reading"]
-        pg.click("#dl"); go(50)
+        pg.click("#n-me"); go(50); pg.click("#dl"); go(50)
         open("out/backup.json", "w").write(pg.evaluate("SAVED.data"))
         pg.screenshot(path=f"out/{name}-review.png")
-        for v in ["today", "goals", "review"]:
+        for v in ["today", "goals", "profile", "review"]:
             pg.evaluate(f"location.hash='{v}'"); go(50)
             assert pg.evaluate("document.documentElement.scrollWidth") <= w, v
         pg.add_init_script(FAKE % box[0]); pg.reload(); [go(200) for _ in range(5)]; assert pg.is_visible("#v-review") and pg.input_value("#well") == "Kept reading"

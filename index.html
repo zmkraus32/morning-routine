@@ -50,7 +50,8 @@ body{padding-bottom:64px}#toast{bottom:80px!important}
 /* leave room to type when the keyboard is up */
 body:has(textarea:focus,input:not([type=checkbox]):focus) nav{display:none}
 }
-.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.head{display:flex;gap:12px;align-items:start;justify-content:space-between}
+.me{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--hi);display:grid;place-items:center;color:inherit;text-decoration:none;font:600 20px/1 Jost,Figtree,sans-serif}.me[aria-current]{background:var(--hi);color:light-dark(#fff,#1d2521)}.me svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .head p{margin-top:6px;font-size:17px}
 #climb{background:var(--front);color:#e9eee9;margin-top:-1px;padding-block:2px 16px}
 #climb a{display:block;color:inherit;text-decoration:none}#climb b{display:block;font:500 22px/1.25 Jost,Figtree,sans-serif}#climb span{color:#bcc8bf}#climb :focus-visible{outline-color:#fff}
@@ -65,7 +66,7 @@ header.up #ridge{height:clamp(190px,28vw,330px);margin-top:-4px}header:not(.up) 
 </style>
 <header><div class="in">
   <nav aria-label="Main menu"><a id="n-today" href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-5-8M8 11.500l3.500 3.500L21 5"/></svg>Today</a><a id="n-track" href="#track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17H5zM9 9h6M9 13h6M9 17h3"/></svg>Track</a><a id="n-goals" href="#goals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20L9.500 7l4 6.500L16 10l6 10zM9.500 7V2.500l4 1.500-4 1.500"/></svg>Goals</a><a id="n-review" href="#review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"/></svg>Review</a></nav>
-  <div class="head"><div><h1 id="title">Morning routine</h1><p id="sub">Loading your goals</p></div></div>
+  <div class="head"><div><h1 id="title">Morning routine</h1><p id="sub">Loading your goals</p></div><a class="me" id="n-me" href="#profile" aria-label="Profile and settings"></a></div>
 </div><svg id="ridge" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <style>#ridge .a{fill:light-dark(#b9c4c4,#4b5458)}#ridge .b{fill:light-dark(#8fa0a1,#3a474b)}#ridge .c{fill:light-dark(#74878a,#2e3a3e)}#ridge .s{fill:light-dark(#fbfaf7,#b9c2c4)}#ridge .h{fill:light-dark(#d3dcde,#8b989c)}#ridge .d{fill:light-dark(#5b7168,#243029)}#ridge .e{fill:light-dark(#40584d,#1a2420)}#ridge .f{fill:var(--front)}</style>
 <path class="a" d="M0 120L90 78l60 26 110-62 95 58 70-30 100 44 130-20 160 10 90-54 80 40 95-58 120 66v102H0z"/>
@@ -118,7 +119,7 @@ main{padding-block:26px 110px}
 #rest{margin-bottom:28px;display:grid;gap:10px}#rest .tie{margin:0}.am span{display:flex;flex-wrap:wrap;gap:8px}.am>div>span{margin-inline-start:56px}@media(min-width:760px){.am>div>span{margin:0}}.am>div>span:empty{display:none}
 </style>
 <section id="v-today" hidden>
-  <div class="card" id="setup" hidden><h2>Build your morning</h2><p style="margin:8px 0 10px">Pick the steps you want. You can rename, add or remove them any time.</p><div id="setl"></div><h3 style="margin:16px 0 4px">Anything else to keep track of?</h3><div id="setp"></div><p class="soft" id="setn" hidden>Already using the web version on this phone? Open Review there, tap “Save a copy of my data”, then choose that file here.</p><p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="main" id="setgo">Start with these</button><button type="button" data-restore="1">I have a saved copy</button></p></div>
+  <div class="card" id="setup" hidden><h2>Build your morning</h2><p style="margin:8px 0 10px">Pick the steps you want. You can rename, add or remove them any time.</p><div id="setl"></div><label style="margin:14px 0 0">Your name (optional)<input id="setname" maxlength="40" autocomplete="given-name"></label><h3 style="margin:16px 0 4px">Anything else to keep track of?</h3><div id="setp"></div><p class="soft" id="setn" hidden>Already using the web version on this phone? Tap the round button at the top right there, then “Save a copy of my data”, then choose that file here.</p><p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" class="main" id="setgo">Start with these</button><button type="button" data-restore="1">I have a saved copy</button></p></div>
   <div class="card" id="one" hidden></div>
   <div class="card" id="morning"></div>
   <div class="card" id="rest" hidden></div>
@@ -161,7 +162,7 @@ main{padding-block:26px 110px}
 <style>
 header.slim :is(#ridge,.beam){display:none}header.slim{padding-bottom:18px}
 #v-read{max-width:680px;margin:auto}
-.bar{display:flex;gap:8px;align-items:center}.bar select{flex:1}.bar #rdc{flex:0 0 76px}.bar button{flex:none;width:44px;padding:0}
+.rbar{display:flex;gap:8px;align-items:center}.rbar select{flex:1}.rbar #rdc{flex:0 0 76px}.rbar button{flex:none;width:44px;padding:0}
 .also{margin:12px 0 4px}.also a{display:inline-grid;place-items:center;min-height:44px;padding:0 10px;color:inherit;font-weight:600;text-underline-offset:3px}
 #rdt{--t:19px;font-size:var(--t);line-height:1.65;padding:8px 0 20px;overflow-wrap:break-word}
 #rdt p{margin-top:.8em}#rdt h3{font-size:1.1em;margin-top:1.5em}#rdt .d{color:var(--soft);font-style:italic;margin:.6em 0}
@@ -170,7 +171,7 @@ header.slim :is(#ridge,.beam){display:none}header.slim{padding-bottom:18px}
 #rde{display:grid;gap:12px;margin-bottom:14px}#rde .acts{justify-content:start}
 </style>
 <section id="v-read" hidden>
-  <div class="bar"><select id="rdb" aria-label="Book"></select><select id="rdc" aria-label="Chapter"></select><button type="button" id="rdm" aria-label="Smaller text">A−</button><button type="button" id="rdp" aria-label="Larger text">A+</button></div>
+  <div class="rbar"><select id="rdb" aria-label="Book"></select><select id="rdc" aria-label="Chapter"></select><button type="button" id="rdm" aria-label="Smaller text">A−</button><button type="button" id="rdp" aria-label="Larger text">A+</button></div>
   <p class="also soft">Berean Standard Bible. Also in <span id="rdv"></span></p>
   <div id="rdt"></div>
   <div class="card" id="rde"></div>
@@ -211,6 +212,40 @@ header.slim :is(#ridge,.beam){display:none}header.slim{padding-bottom:18px}
 </section>
 
 <style>
+#v-profile{gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}#v-profile:not([hidden]){display:grid}
+#v-profile .card{display:grid;gap:12px}#v-profile .col{display:grid;gap:14px}
+.who{display:flex;gap:14px;align-items:center}.who>span{flex:none;width:60px;height:60px;border-radius:50%;background:var(--fill);color:var(--onfill);display:grid;place-items:center;font:600 28px/1 Jost,Figtree,sans-serif}.who>span svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.who label{flex:1}
+.pick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}.pick3 legend{font-weight:600;padding:0 0 6px}.pick3 button{padding:8px 4px}.pick3 [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--onfill)}
+</style>
+<section id="v-profile" hidden>
+ <div class="col">
+  <div class="card"><h2>Profile</h2><div class="who"><span id="pav" aria-hidden="true"></span><label>Your name<input id="pname" maxlength="40" autocomplete="given-name" placeholder="Optional"></label></div><p class="soft">Only used to greet you here.</p><div class="sum" id="pstat"></div></div>
+  <div class="card"><h2>Look</h2><fieldset class="pick3" id="pth"><legend>Colors</legend><button type="button" id="pth-auto" data-th="auto">Automatic</button><button type="button" id="pth-light" data-th="light">Light</button><button type="button" id="pth-dark" data-th="dark">Dark</button></fieldset><label>Bible text size<select id="ptx"><option value="0">Small</option><option value="1">Medium</option><option value="2">Large</option><option value="3">Extra large</option><option value="4">Largest</option></select></label></div>
+  <div class="card"><h2>What I track</h2><p id="ptr"></p><p><button type="button" data-go="choose">Choose pages</button></p>
+    <div id="plim"><div class="two"><label>Sweets a week, at most<input id="psw" type="number" inputmode="numeric" min="0" max="200" placeholder="No limit"></label><label>Phone hours a day, at most<input id="psc" type="number" inputmode="decimal" min="0" max="24" step="0.25" placeholder="No limit"></label></div></div></div>
+ </div>
+ <div class="col">
+  <div id="napp" class="col" hidden><div class="card">
+    <h2>Wake-up alarm</h2>
+    <div class="two" style="align-items:end"><label>Wake up at<input id="na" type="time"></label><label class="tick2"><input id="nad" type="checkbox">Weekdays only</label></div>
+    <p style="margin:10px 0"><button type="button" id="nas">Set it in my Clock app</button></p>
+    <p id="nal"></p><p class="soft">Changing the time adds a new alarm, so turn the old one off in your Clock app.</p>
+  </div><div class="card">
+    <h2>Reminder and screen time</h2>
+    <label class="tick2"><input id="nr" type="checkbox">Morning reminder</label>
+    <div id="nrw"><label class="tick2"><input id="nf" type="checkbox">10 minutes after my alarm</label><label><span id="ntl">Around</span><input id="nt" type="time"></label><label class="tick2"><input id="nw" type="checkbox">Weekdays only</label><p id="noff" class="err" hidden>Notifications are turned off for this app. <button type="button" id="nnb">Turn them on</button></p></div>
+    <p id="nst"></p><p id="nsb"><button type="button" id="nsg">Turn on screen time</button></p>
+  </div></div>
+  <div class="card"><h2>My data</h2><div id="nauto" hidden>
+    <h3 >Automatic backup</h3><p id="nbs" role="status"></p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button type="button" id="nbf">Choose a folder</button><button type="button" id="nbx">Turn off</button></p></div>
+    <p class="soft" id="nkeep">Everything here is stored only on this phone. Save a copy now and then, in case you lose or replace it.</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px"><span id="copyrow" hidden><button id="dl" type="button">Save a copy of my data</button></span><button type="button" id="nrs" data-restore="1" hidden>Restore a saved copy</button></p></div>
+  <div class="card" id="nset" hidden><h2>Help make this better</h2><p style="margin:6px 0 10px">Tell the person who shared this with you what’s confusing, broken or missing. Only the version and your device type are filled in, and nothing you’ve logged.</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="main" id="fbk">Send feedback</button><button type="button" id="updb" data-update="1" hidden>Check for updates</button></p><p class="soft" id="ver" style="margin-top:10px"></p></div>
+ </div>
+</section>
+<style>
 #v-review{gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}#v-review:not([hidden]){display:grid}
 #v-review>div{display:grid;gap:16px;align-content:start}
 .sum p{display:flex;gap:12px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -224,26 +259,9 @@ header.slim :is(#ridge,.beam){display:none}header.slim{padding-bottom:18px}
     <label>Focus for next week<textarea id="next" rows="3"></textarea></label>
     <p class="soft" id="saved" role="status">Notes save as you type.</p>
   </div>
-  <div><h2>This week</h2><div class="sum" id="sum"></div>
-    <p id="copyrow" hidden><button id="dl" type="button">Save a copy of my data</button></p></div>
+  <div><h2>This week</h2><div class="sum" id="sum"></div></div>
   <div id="year"><h2>Your year, day by day</h2><div id="grid" role="img"></div>
     <div class="yr"><span id="count"></span><span><button id="yprev" type="button"></button> <button id="ynext" type="button"></button></span></div></div>
-  <div id="nset" hidden><h2 id="nsh">App settings</h2>
-    <div id="napp">
-    <h3>Wake-up alarm</h3>
-    <div class="two" style="align-items:end"><label>Wake up at<input id="na" type="time"></label><label class="tick2"><input id="nad" type="checkbox">Weekdays only</label></div>
-    <p style="margin:10px 0"><button type="button" id="nas">Set it in my Clock app</button></p>
-    <p id="nal"></p><p class="soft">Changing the time adds a new alarm, so turn the old one off in your Clock app.</p>
-    <h3 style="margin-top:20px">Reminder and screen time</h3>
-    <label class="tick2"><input id="nr" type="checkbox">Morning reminder</label>
-    <div id="nrw"><label class="tick2"><input id="nf" type="checkbox">10 minutes after my alarm</label><label><span id="ntl">Around</span><input id="nt" type="time"></label><label class="tick2"><input id="nw" type="checkbox">Weekdays only</label><p id="noff" class="err" hidden>Notifications are turned off for this app. <button type="button" id="nnb">Turn them on</button></p></div>
-    <p id="nst"></p><p id="nsb"><button type="button" id="nsg">Turn on screen time</button></p>
-    <h3 style="margin-top:20px">Automatic backup</h3><p id="nbs" role="status"></p>
-    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"><button type="button" id="nbf">Choose a folder</button><button type="button" id="nbx">Turn off</button></p></div>
-    <p class="soft" id="nkeep">Everything here is stored only on this phone. Save a copy now and then, in case you lose or replace it.</p>
-    <p><button type="button" data-restore="1">Restore a saved copy</button></p>
-    <h3 style="margin-top:20px">Help make this better</h3><p style="margin:6px 0 10px">Tell the person who shared this with you what’s confusing, broken or missing. Only the version and your device type are filled in, and nothing you’ve logged.</p>
-    <p style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="main" id="fbk">Send feedback</button><button type="button" id="updb" data-update="1" hidden>Check for updates</button></p><p class="soft" id="ver" style="margin-top:10px"></p></div>
   <div id="pastwrap" hidden><h2>Past weeks</h2><div id="past" style="display:grid;gap:14px"></div></div>
 </section>
 </main>
@@ -537,7 +555,7 @@ const PAGES=[['bible','Bible','Log chapters with notes and a prayer, and see how
 const shown=()=>{const v=find('settings','view');return PAGES.map(p=>p[0]).filter(p=>!v?.pages||v.pages.includes(p))}, has=p=>shown().includes(p);
 const setPages=L=>save('settings',{...find('settings','view'),id:'view',pages:PAGES.map(p=>p[0]).filter(p=>L.includes(p))});
 const NEEDS={plan:'bible',nt:'bible',chapters:'bible',bible:'bible',books:'books',projects:'projects',workouts:'health',minutes:'health',miles:'health'};
-const views=['today','bible','books','health','projects','choose','goals','review','read'], inTrack=v=>v==='choose'||v==='read'||PAGES.some(p=>p[0]===v);let lastPage='';
+const views=['today','bible','books','health','projects','choose','goals','review','read','profile'], inTrack=v=>v==='choose'||v==='read'||PAGES.some(p=>p[0]===v);let lastPage='';
 const view=()=>{const h=location.hash.slice(1);if(h.startsWith('read-'))return at()?'read':'bible';if(h==='read')return'bible';if(h==='track'){const L=ready?shown():['bible'];return L.includes(lastPage)?lastPage:L[0]||'choose'}return views.includes(h)?h:'today'};
 const put=(id,html)=>{const f=document.activeElement?.id;$(id).innerHTML=html;if(f&&$(id).querySelector('#'+CSS.escape(f)))$(f).focus()};
 function render(){
@@ -545,10 +563,10 @@ function render(){
   for(const n of views){$('v-'+n).hidden=!ready||n!==v;}
   if(PAGES.some(p=>p[0]===v))lastPage=v;
   for(const n of['today','track','goals','review'])n===(inTrack(v)?'track':v)?$('n-'+n).setAttribute('aria-current','page'):$('n-'+n).removeAttribute('aria-current')
-  document.querySelector('header').classList.toggle('up',v==='today');document.querySelector('header').classList.toggle('slim',v==='read');$('climb').hidden=v!=='today'||!ready;
+  document.querySelector('header').classList.toggle('up',v==='today');document.querySelector('header').classList.toggle('slim',v==='read'||v==='profile');v==='profile'?$('n-me').setAttribute('aria-current','page'):$('n-me').removeAttribute('aria-current');const me=myName(),face=me?esc([...me][0].toUpperCase()):PERSON;put('n-me',face);theme();$('climb').hidden=v!=='today'||!ready;
   const w=monday(today),left=H.filter(h=>due(h,today)&&!skipped(h)).length;
-  $('title').textContent=v==='today'?long(today):({choose:'What do you want to track?',books:'Books',bible:'Bible reading',read:v==='read'?ref(at()):'',health:'Health',projects:'Home projects',goals:'Goals',review:'Weekly review'})[v];
-  $('sub').textContent=failed||(!ready?'Loading your goals':v==='today'?(!H.length?'No habits yet':!left?'Nothing left to check off today':left===1?'1 habit left today':left+' habits left today'):v==='goals'?(G.length?`${G.filter(g=>frac(g)>=1).length} of ${G.length} finished`:'No goals yet'):`${short(w)} to ${short(w+6)}`);
+  $('title').textContent=v==='today'?long(today):({choose:'What do you want to track?',books:'Books',bible:'Bible reading',read:v==='read'?ref(at()):'',health:'Health',projects:'Home projects',goals:'Goals',review:'Weekly review',profile:'Profile and settings'})[v];
+  $('sub').textContent=failed||(!ready?'Loading your goals':v==='profile'?'Changes save by themselves':v==='today'?(me?`${hello()}, ${me}. `:'')+(!H.length?'No habits yet':!left?'Nothing left to check off today':left===1?'1 habit left today':left+' habits left today'):v==='goals'?(G.length?`${G.filter(g=>frac(g)>=1).length} of ${G.length} finished`:'No goals yet'):`${short(w)} to ${short(w+6)}`);
   if(v==='review')drawYear(H);if(v==='today')climb(G);
   if(!ready)return;
   const RD=all('readings').sort((a,b)=>b.day-a.day||(a.id<b.id?1:-1)),AC=acts(),PR=all('projects'),HL=all('health').sort((a,b)=>b.day-a.day);
@@ -603,6 +621,7 @@ function render(){
   $('wk').textContent=off?`${short(s)} to ${short(s+6)}`:'This week';$('wnext').disabled=!off;
   put('habits',H.length?H.map(h=>{const n=streak(h,today),u=h.timesPerWeek>=7?'day':'week';return `<article class="card"><div class="top"><div><h3>${esc(h.title)}</h3><p class="soft">${h.timesPerWeek>=7?'Every day':`${inWeek(h,s)} of ${esc(h.timesPerWeek)} ${off?'that':'this'} week`}, ${n?`${n}-${u} streak`:'no streak yet'}</p></div><button class="link" id="eh-${esc(h.id)}" data-eh="${esc(h.id)}" type="button" aria-label="Edit ${esc(h.title)}">Edit</button></div><div class="days">${[0,1,2,3,4,5,6].map(i=>{const d=s+i,on=h.done.includes(d);return `<button type="button" class="day${d===today?' now':''}" id="d-${esc(h.id)}-${d}" data-h="${esc(h.id)}" data-d="${d}" aria-pressed="${on}" aria-label="${esc(h.title)}, ${long(d)}"${d>today?' disabled':''}>${fmt(d,{weekday:'short'}).slice(0,2)}<b>${on?'✓':D(d).getUTCDate()}</b></button>`}).join('')}</div></article>`}).join(''):'<p class="empty">Add something you want to do every week, like exercise 3 times. Then check off each day you do it.</p>');
   put('goals',G.length?G.map(g=>{const f=frac(g),[pt,pc]=pace(g,today),e=f<1&&!single(g)&&g.deadline>=today?expect(g,today):null,id=esc(g.id);return `<article class="card"><div class="top"><div><h3>${esc(g.title)}</h3>${g.deadline!=null?`<p class="soft">Due ${full(g.deadline)}</p>`:''}</div><button class="link" id="eg-${id}" data-eg="${id}" type="button" aria-label="Edit ${esc(g.title)}">Edit</button></div><div class="track" role="img" aria-label="${Math.round(f*100)} percent complete${e==null?'':`, an even pace would be ${Math.round(e*100)} percent`}"><span style="width:${f*100}%"></span>${e==null?'':`<em style="left:calc(${e*100}% - ${e*3}px)"></em>`}</div><div class="row"><span>${esc(label(g))}</span><span class="${src(g)&&today<g.created?'soft':pc}">${src(g)&&today<g.created?'Starts '+short(g.created):pt}</span></div>${g.milestones.map((m,i)=>`<button type="button" class="step" role="checkbox" aria-checked="${!!m.done}" id="s-${id}-${i}" data-s="${id}" data-i="${i}"><b>${m.done?'✓':''}</b><span>${esc(m.title)}</span></button>`).join('')}${src(g)?`<p class="soft" style="margin-top:8px">${need(g)?esc(need(g))+'. ':''}Updates by itself from ${g.source==='projects'?'the Projects tab':g.source==='books'?'your Books list':'your '+(H.some(h=>h.morning&&feeds(g,h))?'morning routine':'daily log')}.</p>`:need(g)?`<p class="soft" style="margin-top:8px">${esc(need(g))}.</p>`:''}${g.target>0&&!src(g)?`<p style="margin-top:12px"><button type="button" id="l-${id}" data-l="${id}">${!single(g)?'Log progress':f>=1?'Mark as not done':'Mark as done'}</button></p>`:''}</article>`}).join(''):'<p class="empty">Add a goal with a number, like 12 books, or a list of milestones.</p>');
+  if(v==='profile')drawProfile(H,G,RD,AC,face);
   drawApp(H.length+G.length===0&&!all('readings').length,v);
   // review
   const R=all('reviews'),r=R.find(x=>x.week===w)||{},prev=R.find(x=>x.week===w-7);
@@ -612,6 +631,26 @@ function render(){
   const P=R.filter(x=>x.week<w&&(x.wentWell||x.nextFocus)).sort((a,b)=>b.week-a.week);$('pastwrap').hidden=!P.length;
   put('past',P.map(x=>`<div class="past"><h3>Week of ${full(x.week)}</h3>${x.wentWell?`<p>${esc(x.wentWell)}</p>`:''}${x.nextFocus?`<p class="soft">Next focus: ${esc(x.nextFocus)}</p>`:''}</div>`).join(''));
 }
+// ---- profile and settings
+const PERSON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20.500c.8-4 3.900-6 7.500-6s6.700 2 7.500 6"/></svg>';
+function myName(){return(find('settings','profile')?.name||'').trim()}
+const hello=()=>{const h=new Date().getHours();return h>=4&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening'};
+// Automatic leaves the colors to the device, or to Claude in the Claude version.
+let chose=null,base;
+function theme(){if(!ready)return;const t=find('settings','view')?.theme||'',root=document.documentElement;base??=host?'':root.dataset.theme||'';if(t===chose)return;if(t||chose||host){if(t||base)root.dataset.theme=t||base;else delete root.dataset.theme}chose=t;window.nativeApp?.setTheme?.(t)}
+function drawProfile(H,G,RD,AC,face){
+  $('pav').innerHTML=face;if(document.activeElement!==$('pname'))$('pname').value=myName();
+  const days=new Set(H.flatMap(h=>h.done)),first=[...days,...RD.map(x=>x.day),...AC.map(x=>x.day)].reduce((a,d)=>Math.min(a,d),today),row=(t,n)=>`<p><span>${t}</span><span>${n}</span></p>`;
+  put('pstat',row('Tracking since',full(first))+row('Days checked in',days.size.toLocaleString('en-US'))+row('Goals finished',`${G.filter(g=>frac(g)>=1).length} of ${G.length}`)+(has('bible')?row('Bible chapters read',Object.values(readSet()).reduce((a,q)=>a+q.size,0).toLocaleString('en-US')):'')+(has('health')?row('Workouts',AC.length.toLocaleString('en-US')):'')+(has('books')?row('Books finished',all('books').filter(x=>x.status==='Finished').length):''));
+  const t=find('settings','view')?.theme||'auto';for(const b of $('pth').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.th===t);$('ptx').value=sizeNow();
+  const L=PAGES.filter(p=>has(p[0])).map(p=>p[1]);$('ptr').textContent=L.length?L.join(', '):'No extra pages are turned on.';
+  const c=H.find(h=>h.kind==='sweets');$('plim').hidden=!c;if(c){if(document.activeElement!==$('psw'))$('psw').value=c.limit??'';if(document.activeElement!==$('psc'))$('psc').value=c.screenLimit!=null?num(c.screenLimit/60):''}
+  if(!host)$('nkeep').textContent='This is your private Claude version. What you log is saved with it, separate from the website and the Android app.'}
+let nameT;const keepName=()=>{clearTimeout(nameT);const name=$('pname').value.trim();if(ready&&name!==myName())save('settings',{...find('settings','profile'),id:'profile',name})};
+$('pname').oninput=()=>{clearTimeout(nameT);nameT=setTimeout(keepName,600)};$('pname').onchange=keepName;$('pname').onkeydown=e=>{if(e.key==='Enter')$('pname').blur()};addEventListener('pagehide',keepName);addEventListener('hashchange',keepName);
+$('pth').onclick=e=>{const t=e.target.dataset.th;if(!t)return;const v={...find('settings','view'),id:'view',theme:t};if(t==='auto')delete v.theme;save('settings',v)};
+$('ptx').onchange=()=>save('settings',{...find('settings','view'),id:'view',text:+$('ptx').value});
+for(const[i,k,f]of[['psw','limit',Math.round],['psc','screenLimit',n=>Math.round(n*60)]])$(i).onchange=()=>{const c=all('habits').find(h=>h.kind==='sweets'),q=$(i).value.trim();if(!c)return;if(!$(i).checkValidity())return toast(k==='limit'?'Use a whole number from 0 to 200.':'Use a number of hours from 0 to 24, like 2 or 2.5.');const n={...c};if(q==='')delete n[k];else n[k]=f(+q);save('habits',n)};
 // The chapter after the latest one logged. Null once Revelation is finished, or before anything is read.
 function nextRef(R){const pl=planNow();if(pl){const[b,c]=pl.offer[0].split(':');return[b,+c]}const x=R.find(r=>CH[r.book]);if(!x)return all('goals').some(g=>g.source==='nt')?['Matthew',1]:null;if(x.to<CH[x.book])return[x.book,x.to+1];const n=BOOKS[BOOKS.findIndex(b=>b[0]===x.book)+1];return n?[n[0],1]:null}
 const nextUp=R=>{const pl=planNow();if(pl)return`${pl.done?'Next':'Today'}: ${join(pl.offer).map(ref).join(', ')}`;const n=nextRef(R);return n?`Next: ${n[0]} ${n[1]}`:''};
@@ -630,14 +669,14 @@ const phone=window.nativeApp,host=phone||window.webApp;
 const STEPS=[['wake','Wake up',1,{}],['water','Drink a glass of water',0,{}],['coffee','Coffee',0,{}],['dog','Walk the dog',0,{short:true}],['bible','Read the Bible',0,{kind:'bible',short:true}],['move','Work out',1,{kind:'move'}],['eat','Eat breakfast',1,{short:true}],['check','Check in on yesterday’s sweets and screen time',0,{kind:'sweets',timesPerWeek:7}],['focus','Pick one main thing for today',1,{kind:'focus'}]];
 if(host){
   $('setn').hidden=!phone;
-  if(!phone){$('napp').hidden=true;$('nsh').textContent='Your data';
-  $('nkeep').textContent='Everything you log is saved only in this browser on this device. Nobody else can see it, including the person who shared this page. Clearing your browser’s site data erases it, so save a copy now and then. On an iPhone, add this page to your Home Screen first and use it from there, or Safari may clear it after a week without a visit.'}
+  $('napp').hidden=$('nauto').hidden=!phone;$('nrs').hidden=false;
+  if(!phone){$('nkeep').textContent='Everything you log is saved only in this browser on this device. Nobody else can see it, including the person who shared this page. Clearing your browser’s site data erases it, so save a copy now and then. On an iPhone, add this page to your Home Screen first and use it from there, or Safari may clear it after a week without a visit.'}
   $('setl').innerHTML=STEPS.map(([id,t,on])=>`<label class="tick2"><input id="se-${id}" type="checkbox"${on?' checked':''}>${t}</label>`).join('');
   $('setp').innerHTML=PAGES.map(([p,t,d])=>`<label class="opt"><input id="sp-${p}" type="checkbox"><span><b>${t}</b><span class="soft">${d}</span></span></label>`).join('');
   for(const[st,p]of[['bible','bible'],['move','health'],['check','health']]){const f=()=>{if($('se-'+st).checked)$('sp-'+p).checked=true};$('se-'+st).onchange=f;f()}
-  $('setgo').onclick=()=>{const L=STEPS.filter(([id])=>$('se-'+id).checked);if(!L.length)return toast('Pick at least one step to start.');setPages(PAGES.map(p=>p[0]).filter(p=>$('sp-'+p).checked));L.forEach(([id,title,,more],i)=>save('habits',{id,title,morning:true,order:i+1,timesPerWeek:5,created:today,done:[],...more}))}}
+  $('setgo').onclick=()=>{const L=STEPS.filter(([id])=>$('se-'+id).checked);if(!L.length)return toast('Pick at least one step to start.');setPages(PAGES.map(p=>p[0]).filter(p=>$('sp-'+p).checked));if($('setname').value.trim())save('settings',{id:'profile',name:$('setname').value.trim()});L.forEach(([id,title,,more],i)=>save('habits',{id,title,morning:true,order:i+1,timesPerWeek:5,created:today,done:[],...more}))}}
 function drawApp(empty,v){if(!host)return;$('setup').hidden=!empty;$('addh').hidden=empty;const about=host.about();$('ver').textContent=about;$('updb').hidden=!phone;
-  if(phone){const n=phone.state();$('updv').textContent=n.version;$('upd').hidden=empty||Date.now()-Math.max(n.installedAt,n.askedAt)<14*864e5}$('wk').parentElement.hidden=$('habits').hidden=empty;$('nset').hidden=false;if(v!=='review'||!phone)return;
+  if(phone){const n=phone.state();$('updv').textContent=n.version;$('upd').hidden=empty||Date.now()-Math.max(n.installedAt,n.askedAt)<14*864e5}$('wk').parentElement.hidden=$('habits').hidden=empty;$('nset').hidden=false;if(v!=='profile'||!phone)return;
   const n=phone.state(),when=t=>new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),clock=m=>[m/60|0,m%60].map(x=>String(x).padStart(2,'0')).join(':');
   if(document.activeElement!==$('na'))$('na').value=clock(n.alarmMinutes);$('nad').checked=n.alarmWeekdays;
   $('nal').textContent=n.nextAlarm?`Next alarm on this phone: ${when(n.nextAlarm)}`:'No alarm is set on this phone.';

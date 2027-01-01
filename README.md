@@ -17,7 +17,7 @@ Everything you log stays on your own device, in your browser or in the app. Noth
 
 ## Feedback
 
-Tap **Review > Send feedback** to send a message to whoever shared this with you, or [open an issue](https://github.com/zmkraus32/morning-routine/issues) here. Issues are public.
+Tap the round button at the top right, then **Send feedback**, to send a message to whoever shared this with you, or [open an issue](https://github.com/zmkraus32/morning-routine/issues) here. Issues are public.
 
 ## How it's put together
 

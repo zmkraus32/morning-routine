@@ -71,6 +71,13 @@ class Native(private val activity: MainActivity, private val store: Store) {
     @JavascriptInterface
     fun openDownloads() = activity.runOnUiThread { activity.openDownloads() }
 
+    /** Matches the screen's edges to the chosen colors: "light", "dark", or empty to follow the phone. */
+    @JavascriptInterface
+    fun setTheme(theme: String) {
+        activity.getSharedPreferences("look", 0).edit().putString("theme", theme).apply()
+        activity.runOnUiThread { activity.applyTheme(theme) }
+    }
+
     /** Opens a chapter in another translation, in the Bible app or the browser. */
     @JavascriptInterface
     fun openBible(version: Int, passage: String) {

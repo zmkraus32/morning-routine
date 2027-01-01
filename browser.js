@@ -7,6 +7,9 @@
   const read = path => { try { return JSON.parse(store.getItem(MARK + path)); } catch { return null; } };
   const paths = () => Object.keys(store).filter(k => k.startsWith(MARK)).map(k => k.slice(MARK.length));
   const collectionOf = path => path.slice(0, path.indexOf('/'));
+  // Use the chosen colors from the first moment, so the page doesn't flash.
+  const chosen = read('settings/view')?.theme;
+  if (chosen) document.documentElement.dataset.theme = chosen;
   const listeners = [];
   const snapshot = name => ({
     docs: paths().filter(p => collectionOf(p) === name).sort()

@@ -30,6 +30,7 @@ window.Native = {
   setAlarm: (m, w) => { calls.push(['alarm', m, w]); Object.assign(st, { alarmMinutes: m, alarmWeekdays: w, nextAlarm: Date.UTC(2027, 0, 6, 10, 45) }) },
   chooseBackupFolder: () => { calls.push('folder'); st.backupOn = true }, stopBackups: () => { st.backupOn = false },
   share: t => calls.push(['share', t]), openDownloads: () => calls.push('downloads'), askLater: () => { st.askedAt = Date.now() },
+  setTheme: t => calls.push(['theme', t]),
   openUsageAccess: () => calls.push('usage'), openNotifications: () => calls.push('notify'),
 };
 """ % (day - 1)
@@ -52,7 +53,7 @@ with sync_playwright() as p:
     pg.goto(f"http://127.0.0.1:{server.server_port}/index.html")
     pg.wait_for_selector("#setup")
     pg.click("#setup [data-restore]")
-    assert pg.evaluate("calls") == ["pick"]
+    assert pg.evaluate("calls") == [["theme", ""], "pick"]
     for bad in ("nope", "{}", json.dumps({"habits": [{"id": "a/b"}], "goals": []})):
         pg.evaluate("t => nativeApp.onBackup(t)", bad)
         assert "Nothing was changed" in pg.inner_text("#tt") and pg.evaluate("Object.keys(kept).length") == 0
@@ -88,8 +89,10 @@ with sync_playwright() as p:
     pg.reload()
     pg.wait_for_function("document.querySelector('#morning').innerText.includes('All done')")
     pg.click("#n-review")
+    assert "Good week" in pg.inner_text("#past")
+    pg.click("#n-me")
     pg.wait_for_selector("#nr")
-    assert "Good week" in pg.inner_text("#past") and "fills in by itself" in pg.inner_text("#nst")
+    assert "fills in by itself" in pg.inner_text("#nst")
     assert not pg.is_visible("#nt")
     pg.check("#nr")
     pg.fill("#nt", "05:45")
@@ -128,7 +131,11 @@ with sync_playwright() as p:
     pg.screenshot(path=str(HERE / "out/native-update.png"), full_page=True)
     pg.click("#updx")
     assert not pg.is_visible("#upd")
-    pg.click("#n-review")
+    pg.click("#n-me")
+    pg.click("#pth-dark")
+    assert ["theme", "dark"] in pg.evaluate("calls") and pg.evaluate("document.documentElement.dataset.theme") == "dark"
+    pg.click("#pth-auto")
+    assert pg.evaluate("calls").pop() == ["theme", ""]
     pg.wait_for_selector("#dl")
     pg.click("#dl")
     pg.wait_for_function("window.saved")

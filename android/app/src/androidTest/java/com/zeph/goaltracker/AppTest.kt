@@ -8,9 +8,11 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.os.SystemClock
+import android.view.WindowInsetsController
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -233,6 +235,30 @@ class AppTest {
             assertEquals(1, pages.hits)
             tools.removeMonitor(pages)
             app.waitFor("document.getElementById('title').textContent === 'Psalm 23'")
+        }
+    }
+
+    @Test fun chosenColorsReachTheScreenEdges() {
+        if (Build.VERSION.SDK_INT < 30) return
+        ActivityScenario.launch(MainActivity::class.java).use { app ->
+            app.waitFor("document.getElementById('sub') && window.nativeApp")
+            app.js("location.hash = 'profile'")
+            app.waitFor("document.getElementById('pname').offsetParent")
+            fun lightIcons(): Boolean {
+                var found = false
+                app.onActivity { found = it.window.insetsController!!.systemBarsAppearance and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS == 0 }
+                return found
+            }
+            for ((choice, expected) in listOf("dark" to true, "light" to false)) {
+                app.js("document.getElementById('pth-$choice').click()")
+                app.waitFor("document.documentElement.dataset.theme === '$choice'")
+                val end = SystemClock.elapsedRealtime() + 10_000
+                while (lightIcons() != expected && SystemClock.elapsedRealtime() < end) SystemClock.sleep(100)
+                assertEquals(expected, lightIcons())
+            }
+            app.js("document.getElementById('pth-auto').click()")
+            app.waitFor("!document.documentElement.dataset.theme")
+            app.js("location.hash = 'today'")
         }
     }
 

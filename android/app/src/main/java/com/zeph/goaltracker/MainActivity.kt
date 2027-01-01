@@ -41,6 +41,7 @@ class MainActivity : Activity() {
     lateinit var web: WebView
         private set
     private var saving: String? = null
+    private lateinit var root: FrameLayout
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,7 +64,7 @@ class MainActivity : Activity() {
         }
 
         val root = FrameLayout(this)
-        root.background = Backdrop(getColor(R.color.sky), getColor(R.color.page))
+        this.root = root
         root.addView(web)
         root.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
@@ -80,15 +81,31 @@ class MainActivity : Activity() {
         setContentView(root)
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
+        }
+        applyTheme(getSharedPreferences("look", 0).getString("theme", "") ?: "")
+        web.loadUrl(PAGE)
+        Reminders.schedule(this)
+    }
+
+    /** Colors the edges behind the status and navigation bars, and picks icons that show up on them. */
+    fun applyTheme(theme: String) {
+        val look = Configuration(resources.configuration)
+        val phone = look.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val mode = when (theme) {
+            "light" -> Configuration.UI_MODE_NIGHT_NO
+            "dark" -> Configuration.UI_MODE_NIGHT_YES
+            else -> phone
+        }
+        look.uiMode = look.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv() or mode
+        val colors = createConfigurationContext(look)
+        root.background = Backdrop(colors.getColor(R.color.sky), colors.getColor(R.color.page))
+        if (Build.VERSION.SDK_INT >= 30) {
             // Dark icons on the light theme, light icons on the dark one.
             val darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
+            val night = mode == Configuration.UI_MODE_NIGHT_YES
             window.insetsController?.setSystemBarsAppearance(if (night) 0 else darkIcons, darkIcons)
         }
-        web.loadUrl(PAGE)
-        Reminders.schedule(this)
     }
 
     override fun onResume() {

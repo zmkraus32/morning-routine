@@ -3,6 +3,8 @@
   const phone = window.Native;
   if (!phone) return;
   const docs = new Map(Object.entries(JSON.parse(phone.loadAll())));
+  const chosen = docs.get('settings/view')?.theme;
+  if (chosen) document.documentElement.dataset.theme = chosen;
   const listeners = [];
   const collectionOf = path => path.slice(0, path.indexOf('/'));
   const snapshot = name => ({
@@ -61,6 +63,7 @@
     share: async text => phone.share(text),
     openDownloads: () => phone.openDownloads(),
     openBible: (version, passage) => phone.openBible(version, passage),
+    setTheme: theme => phone.setTheme(theme),
     askLater: () => phone.askLater(),
     replaceAll: all => phone.replaceAll(JSON.stringify(all)),
     onBackup: null, // the page sets this to receive the text of the chosen file
