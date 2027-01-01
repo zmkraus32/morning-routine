@@ -112,7 +112,7 @@ class AppTest {
             app.waitFor("document.getElementById('morning').innerText.includes('1 of 260 chapters')")
             val saved = File(context.cacheDir, "saved.json").apply { delete() }
             answer(Intent.ACTION_CREATE_DOCUMENT, saved) {
-                app.js("location.hash = 'review'")
+                app.js("location.hash = 'profile'")
                 app.waitFor("document.getElementById('dl')?.offsetParent")
                 app.js("document.getElementById('dl').click()")
                 val end = SystemClock.elapsedRealtime() + 20_000
