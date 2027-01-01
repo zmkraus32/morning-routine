@@ -1,5 +1,5 @@
 """The shareable site, built and served the way GitHub Pages serves it."""
-import datetime as dt, functools, http.server, json, pathlib, shutil, threading
+import datetime as dt, functools, http.server, json, pathlib, shutil, threading, time
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -14,6 +14,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(OUT)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{server.server_port}/morning-routine/"
+
+def wait(page, condition):
+    """Like wait_for_function, which the site's security policy can block."""
+    end = time.time() + 15
+    while not page.evaluate(f"!!({condition})"):
+        assert time.time() < end, condition
+        page.wait_for_timeout(50)
 
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome")
@@ -33,24 +40,24 @@ with sync_playwright() as p:
     assert "at least one" in pg.inner_text("#tt")
     for i in ("wake", "bible", "move", "eat"): pg.check(f"#se-{i}")
     pg.click("#setgo")
-    pg.wait_for_function("document.querySelector('#morning').innerText.includes('0 of 4 done')")
+    wait(pg, "document.querySelector('#morning').innerText.includes('0 of 4 done')")
     assert not pg.is_visible("#setup") and "Bike ride" in pg.inner_text("#morning") and "Zwift" not in pg.inner_text("#morning")
     pg.click("#c-wake")
-    pg.wait_for_function("document.querySelector('#morning').innerText.includes('1 of 4 done')")
+    wait(pg, "document.querySelector('#morning').innerText.includes('1 of 4 done')")
     pg.reload()
-    pg.wait_for_function("document.querySelector('#morning').innerText.includes('1 of 4 done')")
+    wait(pg, "document.querySelector('#morning').innerText.includes('1 of 4 done')")
 
     other = c.new_page()                       # a second tab follows along
     other.goto(URL + "#review")
     other.wait_for_selector("#nset")
     assert "only in this browser" in other.inner_text("#nset") and not other.is_visible("#nr")
     pg.click("#c-eat")
-    other.wait_for_function("document.querySelector('#sum').innerText.includes('Eat breakfast\\n1 of 5')")
+    wait(other, "document.querySelector('#sum').innerText.includes('Eat breakfast\\n1 of 5')")
 
     pg.click("#n-review")
     pg.evaluate("window.shared = []; navigator.share = async d => { shared.push(d.text) }; 0")
     pg.click("#fbk")
-    pg.wait_for_function("shared.length")
+    wait(pg, "shared.length")
     assert pg.evaluate("shared[0]").startswith("Morning Routine feedback (website from ") and not pg.is_visible("#updb")
     with pg.expect_download() as d: pg.click("#dl")
     copy = OUT / "copy.json"
@@ -62,17 +69,17 @@ with sync_playwright() as p:
     pg.wait_for_selector("#setup")
     with pg.expect_file_chooser() as f: pg.click("#setup [data-restore]")
     with pg.expect_navigation(): f.value.set_files(str(copy))
-    pg.wait_for_function("document.querySelector('#morning').innerText.includes('2 of 4 done')")
+    wait(pg, "document.querySelector('#morning').innerText.includes('2 of 4 done')")
     assert pg.evaluate("localStorage.other") == "keep me"
     assert pg.evaluate("document.documentElement.scrollWidth") <= 390
     assert all(u.startswith((URL, "blob:", "data:")) for u in asked), asked
 
     # Works with no connection once it has been opened (service workers need https or localhost).
     pg.evaluate("navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)")
-    pg.wait_for_function("navigator.serviceWorker.controller")
+    wait(pg, "navigator.serviceWorker.controller")
     pg.reload()
     server.shutdown(); server.server_close()
     pg.reload()
-    pg.wait_for_function("document.querySelector('#morning').innerText.includes('2 of 4 done')")
+    wait(pg, "document.querySelector('#morning').innerText.includes('2 of 4 done')")
     assert not errs, errs
     b.close()
