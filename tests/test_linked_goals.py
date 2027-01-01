@@ -32,7 +32,7 @@ with sync_playwright() as p:
             pg.evaluate("location.hash='projects'");pg.click("[data-open=p]");pg.fill("#pt","Hall");pg.select_option("#ps","Done");pg.click("#fp .main");go()
             pg.click("#n-goals");go();g=T("#goals");assert "1 of 4 projects" in g and "morning routine" in g and "Projects tab" in g,g
             assert pg.locator("#l-a").count()==0
-            pg.click("#addg");pg.fill("#gt","Stretch 300 days");pg.select_option("#gs","habit:pray");pg.click("#fg .main");assert pg.is_visible("#gerr")
+            pg.click("#addg"); pg.click("#tpl .tp >> nth=-1");pg.fill("#gt","Stretch 300 days");pg.select_option("#gs","habit:pray");pg.click("#fg .main");assert pg.is_visible("#gerr")
             pg.fill("#gn","300");pg.fill("#gf","2027-01-01");pg.screenshot(path=f"out/3{name}-edit.png");pg.click("#fg .main");go();assert "2 of 300 days" in T("#goals"),T("#goals")
             pg.click("#n-today");go();assert "Stretch 300" in T("#rest");pg.click("#eh-pray");pg.click("#hdel");go();pg.click("#n-goals");go();assert "2 of 300 days" in T("#goals") and "Log progress" in T("#goals")
             pg.click("#tu");go();assert "Log progress" not in T("#goals")

@@ -38,7 +38,7 @@ with sync_playwright() as p:
         assert pg.locator("#seg a").all_inner_texts() == ["Health", "Choose"]
         pg.screenshot(path=str(HERE / f"out/menu-track-{width}.png"))
         pg.click("#n-goals")
-        pg.click("#addg")
+        pg.click("#addg"); pg.click("#tpl .tp >> nth=-1")
         choices = pg.inner_text("#gs")
         assert "Days I work out" in choices and not re.search("Bible|Testament|Books|projects|sweets", choices), choices
         pg.click("#dg [data-x]")

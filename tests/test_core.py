@@ -64,7 +64,7 @@ with sync_playwright() as p:
         pg.screenshot(path=f"out/{name}-goals.png")
         pg.click("#eg-m"); pg.fill("#gm", "Set the budget\nHire help"); pg.click("#fg .main"); go(200)
         assert pg.evaluate("S.goals.m.milestones") == [{"title": "Set the budget", "done": True}, {"title": "Hire help", "done": False}]
-        pg.click("#addg"); pg.fill("#gt", "Run a 5K"); pg.fill("#gn", "abc"); pg.click("#fg .main")
+        pg.click("#addg"); pg.click("#tpl .tp >> nth=-1"); pg.fill("#gt", "Run a 5K"); pg.fill("#gn", "abc"); pg.click("#fg .main")
         assert pg.is_visible("#gerr")
         pg.fill("#gn", ""); pg.fill("#gd", "2027-06-30"); go(50); pg.screenshot(path=f"out/{name}-edit.png"); pg.click("#fg .main"); go(200)
         new = [x for x in pg.evaluate("Object.values(S.goals)") if x["title"] == "Run a 5K"][0]

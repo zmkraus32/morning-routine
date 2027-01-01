@@ -143,6 +143,8 @@ main{padding-block:26px 110px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #upnext h2{font-size:clamp(34px,8vw,44px);margin:2px 0 14px}#upnext .acts{justify-content:start}
 .pick{display:flex;gap:8px;align-items:center}.pick label{flex:1}.pick select{font:500 21px Jost,Figtree,sans-serif}.pick button{flex:none;width:44px;padding:0;font-size:24px;line-height:1}
+#upnext h2.long{font-size:clamp(26px,6.500vw,34px)}#outline summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}#outline summary::after{content:'›';margin-inline-start:auto;font-size:22px;transform:rotate(90deg)}#outline[open] summary::after{transform:rotate(-90deg)}#outline p{display:flex;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}#outline .cur{font-weight:600}#outline p span:last-child{flex:none}
+.tp{display:block;width:100%;text-align:start;padding:12px 14px;margin-top:8px;font-weight:400}.tp b{display:block;font-size:17px;font-weight:600}
 .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-top:12px}
 .chs button{padding:0;font-weight:400}.chs .rd{background:var(--fill);border-color:var(--fill);color:var(--onfill);font-weight:600}.chs .up{border:3px solid var(--copper);font-weight:600}
 .rng{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rng [aria-pressed=true]{border-color:var(--fill);border-width:2px}
@@ -158,6 +160,7 @@ main{padding-block:26px 110px}
 </style>
 <section id="v-bible" class="log" hidden>
   <div class="card" id="upnext"></div>
+  <details class="card" id="outline" hidden><summary>See the whole plan</summary><div id="outl"></div></details>
   <div class="card" id="reader">
     <div class="pick"><button type="button" id="kprev" aria-label="Previous book">‹</button><label><span class="vh">Book</span><select id="kbook"></select></label><button type="button" id="knext" aria-label="Next book">›</button></div>
     <div id="chap"></div>
@@ -257,9 +260,22 @@ dialog form{display:grid;gap:16px}.two{display:grid;grid-template-columns:1fr 1f
   <label><span id="lu"></span><input id="ln" inputmode="decimal"></label>
   <p class="err" id="lerr" role="alert" hidden>Enter a number above 0.</p>
   <div class="acts"><button type="button" data-x>Cancel</button><button type="button" id="lsub">Subtract</button><button class="main">Add</button></div></form></dialog>
+<dialog id="dt" aria-labelledby="dtt"><h2 id="dtt">Add a goal</h2><p class="soft" style="margin-top:6px">Start from one of these, then adjust it.</p><div id="tpl"></div><div class="acts" style="margin-top:16px"><button type="button" data-x>Cancel</button></div></dialog>
+<dialog id="dr" aria-labelledby="drt"><form id="fr"><h2 id="drt"></h2>
+  <label>Plan<select id="rs"></select></label>
+  <label>Order<select id="ro"><option value="straight">Straight through</option><option value="topic">By topic</option></select></label>
+  <p class="soft" id="rod"></p>
+  <label>Days a week I read<select id="rw"><option value="7">Every day</option><option value="6">6 days</option><option value="5">5 days</option><option value="4">4 days</option><option value="3">3 days</option></select></label>
+  <div class="two"><label>Start<input id="ra" type="date" required></label><label>Finish by<input id="rb" type="date" required></label></div>
+  <label>Goal name<input id="rt" maxlength="160" required></label>
+  <p id="rp" role="status"></p>
+  <label id="rxw" class="tick2"><input id="rx" type="checkbox"><span id="rxt"></span></label>
+  <p class="err" id="rerr" role="alert" hidden>The finish date has to be after the start date.</p>
+  <div class="acts"><button type="button" class="del" id="rdel">Delete</button><button type="button" data-x>Cancel</button><button class="main">Save plan</button></div></form></dialog>
 <dialog id="db" aria-labelledby="dbt"><form id="fb"><h2 id="dbt"></h2>
   <label>Date<input id="bd" type="date" required></label>
-  <label>Book<select id="bb"></select></label>
+  <div id="bpl" hidden><h3 id="bph"></h3><div id="bpc"></div><p style="margin-top:6px"><button type="button" id="bpx">Log something else instead</button></p></div><input type="hidden" id="bx">
+  <label id="bbw">Book<select id="bb"></select></label>
   <div class="two" id="bch"><label>From chapter<select id="b1"></select></label><label>To chapter<select id="b2"></select></label></div>
   <label>Study topic (optional)<input id="bt" maxlength="160" placeholder="Prayer"></label>
   <label>Notes on what I read<textarea id="bn" rows="4"></textarea></label>
@@ -342,14 +358,68 @@ function pace(g,t){const f=frac(g);if(f>=1)return['Done','good'];if(g.deadline==
 const label=g=>single(g)?(frac(g)>=1?'Finished':'Not finished yet'):g.target>0?`${num(g.current)} of ${num(g.target)} ${g.unit}`.trim():`${g.milestones.filter(m=>m.done).length} of ${g.milestones.length} milestones`;
 
 const BOOKS='Genesis 50|Exodus 40|Leviticus 27|Numbers 36|Deuteronomy 34|Joshua 24|Judges 21|Ruth 4|1 Samuel 31|2 Samuel 24|1 Kings 22|2 Kings 25|1 Chronicles 29|2 Chronicles 36|Ezra 10|Nehemiah 13|Esther 10|Job 42|Psalms 150|Proverbs 31|Ecclesiastes 12|Song of Songs 8|Isaiah 66|Jeremiah 52|Lamentations 5|Ezekiel 48|Daniel 12|Hosea 14|Joel 3|Amos 9|Obadiah 1|Jonah 4|Micah 7|Nahum 3|Habakkuk 3|Zephaniah 3|Haggai 2|Zechariah 14|Malachi 4|Matthew 28|Mark 16|Luke 24|John 21|Acts 28|Romans 16|1 Corinthians 16|2 Corinthians 13|Galatians 6|Ephesians 6|Philippians 4|Colossians 4|1 Thessalonians 5|2 Thessalonians 3|1 Timothy 6|2 Timothy 4|Titus 3|Philemon 1|Hebrews 13|James 5|1 Peter 5|2 Peter 3|1 John 5|2 John 1|3 John 1|Jude 1|Revelation 22'.split('|').map(x=>{const i=x.lastIndexOf(' ');return[x.slice(0,i),+x.slice(i+1)]}), CH=Object.fromEntries(BOOKS), TOTAL=BOOKS.reduce((a,b)=>a+b[1],0);
-const passage=x=>x.book?`${x.book} ${x.from}${x.to>x.from?'–'+x.to:''}`:'';
-const readSet=()=>{const m={};for(const x of all('readings'))if(CH[x.book]){const q=m[x.book]??=new Set();for(let c=x.from;c<=x.to;c++)q.add(c)}return m};
+const parts=x=>x.book?[{book:x.book,from:x.from,to:x.to},...(x.also||[])]:[];
+const ref=p=>`${p.book==='Psalms'&&p.to===p.from?'Psalm':p.book} ${p.from}${p.to>p.from?'–'+p.to:''}`, passage=x=>parts(x).map(ref).join(', '), size=x=>parts(x).reduce((a,p)=>a+p.to-p.from+1,0);
+const readSet=()=>{const m={};for(const x of all('readings').flatMap(parts))if(CH[x.book]){const q=m[x.book]??=new Set();for(let c=x.from;c<=x.to;c++)q.add(c)}return m};
 const acts=()=>all('activities').flatMap(m=>m.items||[]).sort((a,b)=>b.day-a.day||(a.id<b.id?1:-1));
 const mins=n=>n>=60?`${Math.floor(n/60)} h ${Math.round(n%60)} min`:`${Math.round(n)} min`, usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:n%1?2:0});
 const pfrac=x=>x.status==='Done'?1:x.tasks.length?x.tasks.filter(t=>t.done).length/x.tasks.length:0;
 // ---- goals that fill in from what gets logged. `kind` is the morning step that moves them.
 const NT=new Set(BOOKS.slice(39).map(b=>b[0]));
-const SRC={nt:{t:'New Testament chapters I read',u:'chapters',kind:'bible'},chapters:{t:'Bible chapters I read',u:'chapters',kind:'bible'},bible:{t:'Days I read the Bible',u:'days',kind:'bible'},workouts:{t:'Days I work out or ride',u:'workouts',kind:'move'},minutes:{t:'Workout and ride minutes',u:'minutes',kind:'move'},miles:{t:'Workout and ride miles',u:'miles',kind:'move'},projects:{t:'Home projects I finish',u:'projects'},sweets:{t:'Weeks I stay within my sweets limit',u:'weeks',kind:'sweets'},screen:{t:'Days I stay within my phone limit',u:'days',kind:'sweets'},books:{t:'Books I finish',u:'books'}};
+// ---- reading plans. A plan is a list of chapters in order, as 'Book:chapter'.
+// Topics use every chapter exactly once: title | passages | psalms.
+const TOPICS=`Creation and beginnings|Genesis 1-11; Colossians 1|8,19,29,33,65,104,148
+God’s promise to Abraham|Genesis 12-36; Romans 4; Galatians 3-4|105
+The birth and calling of Jesus|Matthew 1-4; Mark 1; Luke 1-4; John 1-3|2,72,89,98
+Joseph: God at work in hard times|Genesis 37-50|4,11,16,27
+Rescue from Egypt|Exodus 1-18|66,68,77,78,81,114,136
+What Jesus taught|Matthew 5-7; Matthew 13; Matthew 18-23; Mark 4; Mark 7; Mark 10-12; Luke 6; Luke 10-20|1,15,25,50,119
+God’s law for his people|Exodus 19-24; Deuteronomy 1-34|
+The miracles and ministry of Jesus|Matthew 8-12; Matthew 14-17; Mark 2-3; Mark 5-6; Mark 8-9; Luke 5; Luke 7-9; John 4-12|23,34,40,103,107,146,147
+Worship and sacrifice|Exodus 25-40; Leviticus 1-27; Hebrews 1-10|5,24,26,48,84,92,100,122,132,134
+Trust in the wilderness|Numbers 1-36; 1 Corinthians 10|90,91,95,106,121
+The cross and the empty tomb|Matthew 26-28; Mark 14-16; Luke 22-24; John 13-21|22,30,69,110,118
+Courage to follow God|Joshua 1-24; Judges 1-21; Hebrews 11-13|3,18,44,46,62,108,124
+Love and faithfulness|Ruth 1-4; Song of Songs 1-8; 1 John 1-5; 2 John 1; 3 John 1|45,63,128,133
+The early church|Acts 1-28|47,67,87,96,117
+David and the kings|1 Samuel 1-31; 2 Samuel 1-24; 1 Chronicles 1-29|7,20,21,52,54,56,57,59,60,61,101,142,144
+Confession and forgiveness|Hosea 1-14; Jonah 1-4|6,32,38,51,130,143
+Saved by grace|Romans 1-3; Romans 5-11; Galatians 1-2; Ephesians 1-3|36,85,86,116
+Wisdom for daily life|Proverbs 1-31; Ecclesiastes 1-12; James 1-5|14,37,39,49,53,73,112,127,131
+Solomon and the divided kingdom|1 Kings 1-22; 2 Kings 1-17; 2 Chronicles 1-28|82,97,99,115,135
+Living out your faith|Romans 12-16; Galatians 5-6; Ephesians 4-6; Philippians 1-4; Colossians 2-4|17,41,113,138,139
+Hope in suffering|Job 1-42; 1 Peter 1-5|10,13,31,42,43,55,71,88,102,109
+Warnings from the prophets|Isaiah 1-39; Joel 1-3; Amos 1-9; Obadiah 1; Micah 1-7; Nahum 1-3; Habakkuk 1-3; Zephaniah 1-3|9,12,58,64,75,76,94
+Serving and leading the church|1 Corinthians 1-9; 1 Corinthians 11-16; 2 Corinthians 1-13; 1 Timothy 1-6; 2 Timothy 1-4; Titus 1-3; Philemon 1|28,70,111,123,141
+The fall of Jerusalem and exile|2 Kings 18-25; 2 Chronicles 29-36; Jeremiah 1-52; Lamentations 1-5; Ezekiel 1-48; Daniel 1-12|35,74,79,80,83,120,137,140
+Coming home|Ezra 1-10; Nehemiah 1-13; Esther 1-10; Haggai 1-2; Zechariah 1-14; Malachi 1-4|125,126,129
+The promised Savior|Isaiah 40-66|
+Christ’s return and all things new|Matthew 24-25; Mark 13; Luke 21; 1 Thessalonians 1-5; 2 Thessalonians 1-3; 2 Peter 1-3; Jude 1; Revelation 1-22|93,145,149,150`.split('\n').map(l=>{const[t,m,p]=l.split('|');return{t,main:m.split('; ').flatMap(spread),psalms:p?p.split(',').map(n=>'Psalms:'+n):[]}});
+function spread(x){const i=x.lastIndexOf(' '),[a,z=a]=x.slice(i+1).split('-');return Array.from({length:z-a+1},(_,k)=>x.slice(0,i)+':'+(+a+k))}
+// Mixes the shorter list evenly into the longer one.
+const weave=(a,b)=>{const out=[];let i=0,j=0;while(i<a.length||j<b.length)out.push(j>=b.length||i<a.length&&(i+.5)/a.length<=(j+.5)/b.length?a[i++]:b[j++]);return out};
+const SCOPES={ntps:{t:'New Testament and Psalms in a year',d:'410 chapters. About 1 a day.',years:1},bible1:{t:'The whole Bible in a year',d:'1,189 chapters. About 3 or 4 a day.',years:1},bible2:{t:'The whole Bible in two years',d:'1,189 chapters. About 1 or 2 a day.',years:2}};
+const ORDERS={straight:'Each book from start to finish, in the order they’re printed.',topic:'Chapters grouped by theme, like “What Jesus taught” or “Hope in suffering”. Every chapter is still included once.'};
+const GROUPS=[['The Law',0,5],['History',5,17],['Poetry and wisdom',17,22],['Prophets',22,39],['Gospels and Acts',39,44],['Letters',44,65],['Revelation',65,66]], made={};
+function planList(p){const key=p.scope+p.order;if(made[key])return made[key];const nt=p.scope==='ntps',all1=L=>L.flatMap(([n,c])=>Array.from({length:c},(_,i)=>n+':'+(i+1))),keep=c=>!nt||NT.has(c.split(':')[0]);let S;
+  if(p.order==='topic')S=TOPICS.map(x=>({t:x.t,list:weave(x.main.filter(keep),x.psalms)})).filter(x=>x.list.length);
+  else S=GROUPS.map(([t,a,z])=>({t,list:all1(BOOKS.slice(a,z)).filter(keep)})).filter(x=>x.list.length);
+  // Straight through the New Testament, with the Psalms in order alongside it.
+  const list=nt&&p.order!=='topic'?weave(S.flatMap(x=>x.list),all1([['Psalms',150]])):S.flatMap(x=>x.list);if(nt&&p.order!=='topic')S.push({t:'Psalms',list:all1([['Psalms',150]])});
+  const where={};for(const x of S)for(const c of x.list)where[c]=x.t;return made[key]={list,sections:S,where,set:new Set(list)}}
+const readIn=(a,z)=>{const m=new Set();for(const x of all('readings'))if(x.day>=a&&x.day<=z)for(const p of parts(x))for(let c=p.from;c<=p.to;c++)m.add(p.book+':'+c);return m};
+// Turns chapters into the fewest passages, such as Matthew 1–2 and Psalm 1.
+function join(L){const by=new Map();for(const c of L){const[b,n]=c.split(':');by.has(b)?by.get(b).push(+n):by.set(b,[+n])}
+  return[...by].flatMap(([book,N])=>{N.sort((a,b)=>a-b);const out=[];for(const n of N){const l=out.at(-1);l&&l.to===n-1?l.to=n:out.push({book,from:n,to:n})}return out})}
+const readDays=(a,z,per)=>Math.max(1,Math.round((z-a+1)*per/7));
+// The plan in use, and what to read today. What's left is spread over the days left, so a missed
+// day is shared out. It never asks for more than twice the usual amount.
+function planNow(){const g=all('goals').filter(g=>g.source==='plan'&&g.plan).map(live).filter(g=>frac(g)<1&&g.created<=today).sort((a,b)=>a.created-b.created||(a.id<b.id?-1:1))[0];if(!g)return null;
+  const P=planList(g.plan),before=readIn(g.created,today-1),now=readIn(today,today),usual=P.list.length/readDays(g.created,g.deadline,g.plan.perWeek),rem=P.list.filter(c=>!before.has(c));
+  const n=Math.min(Math.max(1,Math.round(today>g.deadline?usual:rem.length/readDays(today,g.deadline,g.plan.perWeek))),Math.ceil(usual*2)),todays=rem.slice(0,n),left=todays.filter(c=>!now.has(c)),next=rem.filter(c=>!now.has(c)).slice(0,n);
+  return{g,P,left,next,done:!left.length,offer:left.length?left:next}}
+
+const SRC={plan:{t:'A Bible reading plan',u:'chapters',kind:'bible'},nt:{t:'New Testament chapters I read',u:'chapters',kind:'bible'},chapters:{t:'Bible chapters I read',u:'chapters',kind:'bible'},bible:{t:'Days I read the Bible',u:'days',kind:'bible'},workouts:{t:'Days I work out or ride',u:'workouts',kind:'move'},minutes:{t:'Workout and ride minutes',u:'minutes',kind:'move'},miles:{t:'Workout and ride miles',u:'miles',kind:'move'},projects:{t:'Home projects I finish',u:'projects'},sweets:{t:'Weeks I stay within my sweets limit',u:'weeks',kind:'sweets'},screen:{t:'Days I stay within my phone limit',u:'days',kind:'sweets'},books:{t:'Books I finish',u:'books'}};
 const scLimit=()=>all('habits').find(h=>h.kind==='sweets')?.screenLimit??null, hm=n=>n<60?`${n} min`:n%60?`${Math.floor(n/60)} h ${n%60} min`:`${n/60} h`;
 const KINDS=[['candy','candy'],['soda','soda'],['dessert','dessert']], total=x=>x?.sweets?KINDS.reduce((a,[k])=>a+(x.sweets[k]||0),0):null;
 const swLimit=()=>all('habits').find(h=>h.kind==='sweets')?.limit??null, swWeek=w=>all('days').filter(x=>x.sweets&&x.day>=w&&x.day<w+7);
@@ -357,7 +427,8 @@ const swSay=x=>{const n=total(x);return n?`${n} (${KINDS.filter(([k])=>x.sweets[
 const src=g=>!g.source?null:SRC[g.source]||(h=>h&&{t:'Days I do: '+h.title,u:'days',habit:h.id})(find('habits',g.source.slice(6)))||null;
 function tally(g,a,z){const q=x=>x.day>=a&&x.day<=z,A=()=>acts().filter(q);
   switch(g.source){
-    case'nt':case'chapters':{const k=new Set(),nt=g.source==='nt';let n=0;for(const x of all('readings'))if(x.book&&q(x)&&(!nt||NT.has(x.book)))for(let c=x.from;c<=x.to;c++){k.add(x.book+c);n++}return g.target>(nt?260:TOTAL)?n:k.size}
+    case'plan':{if(!g.plan)return 0;const P=planList(g.plan).set;let n=0;for(const c of readIn(a,z))if(P.has(c))n++;return n}
+    case'nt':case'chapters':{const k=new Set(),nt=g.source==='nt';let n=0;for(const x of all('readings').filter(q).flatMap(parts))if(!nt||NT.has(x.book))for(let c=x.from;c<=x.to;c++){k.add(x.book+c);n++}return g.target>(nt?260:TOTAL)?n:k.size}
     case'bible':return new Set(all('habits').filter(h=>h.kind==='bible').flatMap(h=>h.done).filter(d=>d>=a&&d<=z)).size;
     case'workouts':return new Set(all('habits').filter(h=>h.kind==='move').flatMap(h=>h.done).concat(acts().map(x=>x.day)).filter(d=>d>=a&&d<=z)).size;
     case'minutes':return Math.round(A().reduce((s,x)=>s+(x.minutes||0),0));
@@ -372,7 +443,7 @@ function tally(g,a,z){const q=x=>x.day>=a&&x.day<=z,A=()=>acts().filter(q);
 const live=g=>{const x=src(g);if(!x)return g;const a=g.start??g.created;return{...g,unit:x.u,created:a,current:tally(g,a,Math.min(today,g.deadline??today))}};
 const feeds=(g,h)=>{const x=src(g);return!!x&&(x.habit===h.id||!!h.kind&&x.kind===h.kind)};
 function need(g){if(!(g.target>0)||single(g)||frac(g)>=1||g.deadline==null||g.deadline<today)return'';
-  const n=g.target-g.current;if(g.source==='sweets')return`${num(n)} ${n===1?'week':'weeks'} within your limit to go`;const a=n/(g.deadline-Math.max(today,g.created)+1),up=v=>v>=20?Math.ceil(v):Math.ceil(v*10-1e-9)/10;
+  const n=g.target-g.current;if(g.source==='plan'&&g.plan){const k=n/readDays(Math.max(today,g.created),g.deadline,g.plan.perWeek);return`About ${num(Math.ceil(k*10-1e-9)/10)} chapters each day you read`}if(g.source==='sweets')return`${num(n)} ${n===1?'week':'weeks'} within your limit to go`;const a=n/(g.deadline-Math.max(today,g.created)+1),up=v=>v>=20?Math.ceil(v):Math.ceil(v*10-1e-9)/10;
   return a>=1?`About ${num(up(a))} ${g.unit} a day to finish on time`:a*7>=1?`About ${num(up(a*7))} ${g.unit} a week to finish on time`:`${num(n)} ${g.unit} to go`}
 const bar=g=>{const f=frac(g),e=f<1&&!single(g)&&g.deadline>=today?expect(g,today):null;return `<span class="track" style="display:block"><span style="width:${f*100}%"></span>${e==null?'':`<em style="left:calc(${e*100}% - ${e*3}px)"></em>`}</span>`};
 function sweetsBar(){const w=monday(today-1),n=swWeek(w).reduce((a,x)=>a+total(x),0),l=swLimit(),over=l!=null&&n>l;
@@ -410,7 +481,7 @@ function remove(k,x){save(k,x,true);toast(`Deleted “${x.title}”.`,()=>save(k
 const PAGES=[['bible','Bible','Log chapters with notes and a prayer, and see how far you’ve read.'],['books','Books','What you’re reading, want to read and have finished.'],['health','Health','Workouts, sleep, heart rate, steps, weight, sweets and screen time.'],['projects','Projects','Home projects with tasks, budgets and dates.']];
 const shown=()=>{const v=find('settings','view');return PAGES.map(p=>p[0]).filter(p=>!v?.pages||v.pages.includes(p))}, has=p=>shown().includes(p);
 const setPages=L=>save('settings',{...find('settings','view'),id:'view',pages:PAGES.map(p=>p[0]).filter(p=>L.includes(p))});
-const NEEDS={nt:'bible',chapters:'bible',bible:'bible',books:'books',projects:'projects',workouts:'health',minutes:'health',miles:'health'};
+const NEEDS={plan:'bible',nt:'bible',chapters:'bible',bible:'bible',books:'books',projects:'projects',workouts:'health',minutes:'health',miles:'health'};
 const views=['today','bible','books','health','projects','choose','goals','review'], inTrack=v=>v==='choose'||PAGES.some(p=>p[0]===v);let lastPage='';
 const view=()=>{const h=location.hash.slice(1);if(h==='track'){const L=ready?shown():['bible'];return L.includes(lastPage)?lastPage:L[0]||'choose'}return views.includes(h)?h:'today'};
 const put=(id,html)=>{const f=document.activeElement?.id;$(id).innerHTML=html;if(f&&$(id).querySelector('#'+CSS.escape(f)))$(f).focus()};
@@ -436,10 +507,14 @@ function render(){
   const RG=G.filter(g=>frac(g)<1&&!full5.some(h=>!skipped(h)&&feeds(g,h)));$('rest').hidden=!RG.length;put('rest',`<h2>${AM.length?'Also working toward':'Working toward'}</h2>${RG.map(tie).join('')}`);
   // bible
   const RS=readSet(),chapters=Object.values(RS).reduce((a,q)=>a+q.size,0);
-  if(v==='bible'){const nt=all('goals').some(g=>g.source==='nt'),inNT=[...NT].reduce((a,n)=>a+(RS[n]?.size||0),0);
-    $('sub').textContent=nt?`${inNT} of 260 New Testament chapters read`:`${chapters.toLocaleString('en-US')} of ${TOTAL.toLocaleString('en-US')} chapters read`;
+  if(v==='bible'){const pl=planNow(),nt=all('goals').some(g=>g.source==='nt'),inNT=[...NT].reduce((a,n)=>a+(RS[n]?.size||0),0);
+    $('sub').textContent=pl?`${pl.g.current.toLocaleString('en-US')} of ${pl.g.target.toLocaleString('en-US')} chapters in your plan`:nt?`${inNT} of 260 New Testament chapters read`:`${chapters.toLocaleString('en-US')} of ${TOTAL.toLocaleString('en-US')} chapters read`;
     const up=nextRef(RD)||[nt?'Matthew':'Genesis',1],did=RD.find(x=>x.day===today&&x.book);
-    put('upnext',`<p class="soft">${did?`You read ${esc(passage(did))} today. Up next`:'Up next'}</p><h2>${up[0]} ${up[1]}</h2><div class="acts"><button type="button" class="main" id="up-go" data-ch="${up[1]}" data-in="${up[0]}">Log this chapter</button><button type="button" id="up-any" data-open="b">Log something else</button></div>`);
+    if(pl){const at=pl.P.where[pl.offer[0]],show=join(pl.offer).map(ref).join(', ');
+      put('upnext',`<p class="soft">${pl.done?'Done for today. Next up':'Today'}${pl.g.plan.order==='topic'?': '+esc(at):''}</p><h2${show.length>16?' class="long"':''}>${esc(show)}</h2><div class="acts"><button type="button" class="main" id="up-go" data-open="b">${pl.done?'Read ahead':'Log today’s reading'}</button><button type="button" id="up-any" data-open="b" data-t="any">Log something else</button></div>`);
+      const seen=readIn(pl.g.created,today);put('outl',pl.P.sections.map(x=>{const k=x.list.filter(c=>seen.has(c)).length;return `<p${x.t===at?' class="cur"':''}><span>${esc(x.t)}</span><span class="${k===x.list.length?'good':'soft'}">${k===x.list.length?'Done':`${k} of ${x.list.length}`}</span></p>`}).join(''))}
+    $('outline').hidden=!pl;
+    if(!pl)put('upnext',`<p class="soft">${did?`You read ${esc(passage(did))} today. Up next`:'Up next'}</p><h2>${up[0]} ${up[1]}</h2><div class="acts"><button type="button" class="main" id="up-go" data-ch="${up[1]}" data-in="${up[0]}">Log this chapter</button><button type="button" id="up-any" data-open="b">Log something else</button></div>`);
     if(!kview)kview=up[0];const n=CH[kview],set=RS[kview]||new Set(),pages=Math.ceil(n/30);
     if(krng<0||krng>=pages)krng=up[0]===kview?Math.floor((up[1]-1)/30):0;
     if(document.activeElement!==$('kbook'))$('kbook').value=kview;
@@ -477,13 +552,13 @@ function render(){
   const R=all('reviews'),r=R.find(x=>x.week===w)||{},prev=R.find(x=>x.week===w-7);
   for(const[id,k]of[['well','wentWell'],['next','nextFocus']])if(document.activeElement!==$(id)&&!dirty)$(id).value=r[k]||'';
   $('focus').hidden=!prev?.nextFocus;$('focust').textContent=prev?.nextFocus||'';
-  put('sum',H.map(h=>`<p><span>${esc(h.title)}</span><span>${inWeek(h,w)} of ${esc(h.timesPerWeek)}</span></p>`).concat([has('bible')&&['Chapters read',RD.filter(x=>x.day>=w&&x.day<w+7&&x.book).reduce((a,x)=>a+x.to-x.from+1,0)],has('health')&&['Workout time',mins(AMin)],has('projects')&&['Projects in progress',PR.filter(x=>x.status==='In progress').length],...(d=>d.length?[['Sweets',d.reduce((a,x)=>a+total(x),0)+(swLimit()!=null?' of '+swLimit():'')]]:[])(swWeek(w)),...(d=>d.length?[['Phone, daily average',hm(Math.round(d.reduce((a,x)=>a+x.screen,0)/d.length))]]:[])(all('days').filter(x=>x.screen!=null&&x.day>=w&&x.day<w+7)),...(n=>n?[['Books finished',n]]:[])(all('books').filter(x=>x.status==='Finished'&&x.finished>=w&&x.finished<w+7).length),...(n=>n?[['Rough mornings',n]]:[])(all('days').filter(x=>x.rough&&x.day>=w&&x.day<w+7).length),...(L=>L.length?[['Main things finished',`${L.filter(x=>x.focusDone).length} of ${L.length}`]]:[])(all('days').filter(x=>x.focus&&x.day>=w&&x.day<w+7))].filter(Boolean).map(([a,b])=>`<p><span>${a}</span><span>${b}</span></p>`),G.map(g=>{const[a,b]=pace(g,today);return `<p><span>${esc(g.title)}</span><span class="${b}">${a}</span></p>`})).join('')||'<p>Nothing to review yet. Add a habit or goal first.</p>');
+  put('sum',H.map(h=>`<p><span>${esc(h.title)}</span><span>${inWeek(h,w)} of ${esc(h.timesPerWeek)}</span></p>`).concat([has('bible')&&['Chapters read',RD.filter(x=>x.day>=w&&x.day<w+7).reduce((a,x)=>a+size(x),0)],has('health')&&['Workout time',mins(AMin)],has('projects')&&['Projects in progress',PR.filter(x=>x.status==='In progress').length],...(d=>d.length?[['Sweets',d.reduce((a,x)=>a+total(x),0)+(swLimit()!=null?' of '+swLimit():'')]]:[])(swWeek(w)),...(d=>d.length?[['Phone, daily average',hm(Math.round(d.reduce((a,x)=>a+x.screen,0)/d.length))]]:[])(all('days').filter(x=>x.screen!=null&&x.day>=w&&x.day<w+7)),...(n=>n?[['Books finished',n]]:[])(all('books').filter(x=>x.status==='Finished'&&x.finished>=w&&x.finished<w+7).length),...(n=>n?[['Rough mornings',n]]:[])(all('days').filter(x=>x.rough&&x.day>=w&&x.day<w+7).length),...(L=>L.length?[['Main things finished',`${L.filter(x=>x.focusDone).length} of ${L.length}`]]:[])(all('days').filter(x=>x.focus&&x.day>=w&&x.day<w+7))].filter(Boolean).map(([a,b])=>`<p><span>${a}</span><span>${b}</span></p>`),G.map(g=>{const[a,b]=pace(g,today);return `<p><span>${esc(g.title)}</span><span class="${b}">${a}</span></p>`})).join('')||'<p>Nothing to review yet. Add a habit or goal first.</p>');
   const P=R.filter(x=>x.week<w&&(x.wentWell||x.nextFocus)).sort((a,b)=>b.week-a.week);$('pastwrap').hidden=!P.length;
   put('past',P.map(x=>`<div class="past"><h3>Week of ${full(x.week)}</h3>${x.wentWell?`<p>${esc(x.wentWell)}</p>`:''}${x.nextFocus?`<p class="soft">Next focus: ${esc(x.nextFocus)}</p>`:''}</div>`).join(''));
 }
 // The chapter after the latest one logged. Null once Revelation is finished, or before anything is read.
-function nextRef(R){const x=R.find(r=>CH[r.book]);if(!x)return all('goals').some(g=>g.source==='nt')?['Matthew',1]:null;if(x.to<CH[x.book])return[x.book,x.to+1];const n=BOOKS[BOOKS.findIndex(b=>b[0]===x.book)+1];return n?[n[0],1]:null}
-const nextUp=R=>{const n=nextRef(R);return n?`Next: ${n[0]} ${n[1]}`:''};
+function nextRef(R){const pl=planNow();if(pl){const[b,c]=pl.offer[0].split(':');return[b,+c]}const x=R.find(r=>CH[r.book]);if(!x)return all('goals').some(g=>g.source==='nt')?['Matthew',1]:null;if(x.to<CH[x.book])return[x.book,x.to+1];const n=BOOKS[BOOKS.findIndex(b=>b[0]===x.book)+1];return n?[n[0],1]:null}
+const nextUp=R=>{const pl=planNow();if(pl)return`${pl.done?'Next':'Today'}: ${join(pl.offer).map(ref).join(', ')}`;const n=nextRef(R);return n?`Next: ${n[0]} ${n[1]}`:''};
 // The trail: the average of every goal due this year (or next, once those are all that's left).
 function climb(G){
   const A=G.filter(g=>g.deadline==null||g.deadline>=dayNo(D(today).getUTCFullYear(),0,1)),avg=f=>A.length?A.reduce((a,g)=>a+f(g),0)/A.length:0;
@@ -542,7 +617,7 @@ function drawYear(H){
 
 // ---- actions
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
-  if(s.restore)host.pickBackup();else if(s.update)phone.openDownloads();else if(s.go)location.hash=s.go;else if(s.open)open(s.open,'',null,s.t);else if(s.eb)open('b',s.eb);else if(s.ep)open('p',s.ep);else if(s.ch){const old=all('readings').filter(x=>x.book===s.in&&x.from<=s.ch&&x.to>=s.ch).sort((a,b)=>b.day-a.day)[0];old&&b.id!=='up-go'?open('b',old.id):open('b','',null,[s.in,+s.ch])}
+  if(s.restore)host.pickBackup();else if(s.update)phone.openDownloads();else if(s.go)location.hash=s.go;else if(s.open)open(s.open,'',null,s.t);else if(s.eb)open('b',s.eb);else if(s.ep)open('p',s.ep);else if(s.ch){const old=all('readings').filter(x=>parts(x).some(p=>p.book===s.in&&p.from<=s.ch&&p.to>=s.ch)).sort((a,b)=>b.day-a.day)[0];old&&b.id!=='up-go'?open('b',old.id):open('b','',null,[s.in,+s.ch])}
   else if(s.ek){open('k',s.ek);if(s.f)$(s.f).select()}
   else if(s.st)save('books',{...find('books',s.st),status:'Reading',pct:0});
   else if(s.fi){const x=find('books',s.fi);save('books',{...x,status:'Finished',finished:today,pct:100});toast(`Finished “${x.title}”. Nice work.`,()=>save('books',x))}
@@ -555,14 +630,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(s.h){const h=find('habits',s.h),d=+s.d;save('habits',{...h,done:h.done.includes(d)?h.done.filter(x=>x!==d):[...h.done,d].sort((a,b)=>a-b)})}
   else if(s.s){const g=find('goals',s.s);save('goals',{...g,milestones:g.milestones.map((m,i)=>i===+s.i?{...m,done:!m.done}:m)})}
   else if(s.l){const g=find('goals',s.l);single(g)?save('goals',{...g,current:g.current>=1?0:1}):open('l',g.id)}
-  else if(s.eh)open('h',s.eh);else if(s.eg)open('g',s.eg);
+  else if(s.eh)open('h',s.eh);else if(s.eg)open(find('goals',s.eg)?.source==='plan'?'r':'g',s.eg);
+  else if(s.tp){$('dt').close();TEMPLATES()[+s.tp].go()}
   else if('x'in s)b.closest('dialog').close()});
-const dlg={h:'dh',g:'dg',l:'dl1',b:'db',a:'da',v:'dv',p:'dp',f:'df',s:'ds',k:'dk'}, STORE={k:'books',h:'habits',g:'goals',l:'goals',b:'readings',p:'projects'}, fields={f:['fo'],s:['sy','sc','ss','sd','sl','sh','sm','sx'],k:['kt','ka','ks','kp','kf','kn'],b:['bd','bb','b1','b2','bt','bn','bp'],a:['ak','ad','am','ami'],v:['vd','vs','vr','vt','vw'],p:['pt','ps','pk','pb','pp','pd','pn'],h:['ht','hn','hk'],g:['gt','gn','gu','gm','gd','gs','gf'],l:['ln']};
+const dlg={h:'dh',g:'dg',l:'dl1',b:'db',a:'da',v:'dv',p:'dp',f:'df',s:'ds',k:'dk',t:'dt',r:'dr'}, STORE={r:'goals',k:'books',h:'habits',g:'goals',l:'goals',b:'readings',p:'projects'}, fields={t:[],r:['rs','ro','rw','ra','rb','rt'],f:['fo'],s:['sy','sc','ss','sd','sl','sh','sm','sx'],k:['kt','ka','ks','kp','kf','kn'],b:['bd','bb','b1','b2','bt','bn','bp','bx'],a:['ak','ad','am','ami'],v:['vd','vs','vr','vt','vw'],p:['pt','ps','pk','pb','pp','pd','pn'],h:['ht','hn','hk'],g:['gt','gn','gu','gm','gd','gs','gf'],l:['ln']};
 const opts=(id,n,v)=>{$(id).innerHTML=Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');$(id).value=Math.min(n,v)};
 const group=(t,l)=>`<optgroup label="${t}">${l.map(b=>`<option>${b[0]}</option>`).join('')}</optgroup>`,shelf=group('New Testament',BOOKS.slice(39))+group('Old Testament',BOOKS.slice(0,39));
 $('kbook').innerHTML=shelf;const see=n=>{kview=n;krng=-1;render()},step=d=>see(BOOKS[BOOKS.findIndex(b=>b[0]===kview)+d][0]);
 $('kbook').onchange=()=>{see($('kbook').value)};$('kprev').onclick=()=>step(-1);$('knext').onclick=()=>step(1);
 $('bb').innerHTML='<option value="">No specific book</option>'+shelf;
+// Shows a list of passages to tick off, or the book and chapter boxes when there isn't one.
+function offer(L,title){$('bx').value=L?.length?JSON.stringify(L):'';$('bpl').hidden=!L?.length;$('bbw').hidden=!!L?.length;$('bch').hidden=!!L?.length||!$('bb').value;$('bph').textContent=title||'';
+  $('bpc').innerHTML=(L||[]).map((p,i)=>`<label class="tick2"><input type="checkbox" id="bx-${i}" checked>${esc(ref(p))}</label>`).join('')}
+$('bpx').onclick=()=>{offer();const p=nextRef(all('readings'))||['Genesis',1];book(...p);$('bb').focus()};
 function book(n,a=1,b=a){$('bb').value=n||'';$('bch').hidden=!n;if(n){opts('b1',CH[n],a);opts('b2',CH[n],b)}}
 const unread=n=>{const q=readSet()[n];let c=1;while(q?.has(c)&&c<CH[n])c++;return c};
 $('bb').onchange=()=>{const n=$('bb').value;book(n,n?unread(n):1)};$('b1').onchange=()=>{if(+$('b2').value<+$('b1').value)$('b2').value=$('b1').value};
@@ -593,22 +673,26 @@ function open(k,id,vals,pre){
   if(k==='h'){$('hm').checked=!!x?.morning;$('hs').checked=!!x?.short;$('hsw').hidden=!x?.morning}
   for(const i of['berr','aerr','verr','perr'])$(i).hidden=true;
   if(k==='b'){$('dbt').textContent=x?'Edit entry':'Log reading or study';$('bd').value=iso(x?.day??today);$('bt').value=x?.topic||'';$('bn').value=x?.notes||'';$('bp').value=x?.prayer||'';$('bdel').hidden=!x;
-    if(x)book(x.book,x.from,x.to);else if(pre)book(pre[0],pre[1]);else book(...(nextRef(all('readings').sort((a,b)=>b.day-a.day||(a.id<b.id?1:-1)))||['Genesis',1]))}
+    const pl=planNow();offer();if(x){book(x.book,x.from,x.to);if(x.also?.length)offer(parts(x),'What I read')}else if(Array.isArray(pre))book(pre[0],pre[1]);else if(pl&&pre!=='any'){book();offer(join(pl.offer),pl.done?'Reading ahead':'Today’s reading')}else book(...(nextRef(all('readings').sort((a,b)=>b.day-a.day||(a.id<b.id?1:-1)))||['Genesis',1]))}
   if(k==='s'){$('serr').hidden=true;$('sy').value=iso(today-1);$('sl').value=swLimit()??'';$('sx').value=scLimit()!=null?num(scLimit()/60):'';sweetDay()}
   if(k==='k'){$('kerr').hidden=true;$('dkt').textContent=x?'Edit book':'Add a book';$('kt').value=x?.title||'';$('ka').value=x?.author||'';$('ks').value=x?.status||'Reading';$('kp').value=x?.pct??'';$('kf').value=iso(x?.finished??today);$('kn').value=x?.notes||'';$('kdel').hidden=!x;kst()}
   if(k==='f'){const d=todayDoc();$('fo').value=d.focus||'';$('fdel').hidden=!d.focus;$('fol').innerHTML=all('projects').filter(p=>p.status!=='Done').flatMap(p=>p.tasks.filter(t=>!t.done).map(t=>`<option value="${esc(p.title+': '+t.title)}"></option>`)).slice(0,30).join('')}
   if(k==='a'){$('ak').value=pre||'Workout';$('ad').value=iso(today);$('am').value=$('ami').value=''}
   if(k==='v'){$('vd').value=iso(today);health()}
   if(k==='p'){$('dpt').textContent=x?'Edit project':'Add project';$('pt').value=x?.title||'';$('ps').value=x?.status||'Planned';$('pk').value=(x?.tasks||[]).map(t=>t.title).join('\n');$('pb').value=x?.budget!=null?num(x.budget):'';$('pp').value=x?.spent?num(x.spent):'';$('pd').value=x?.deadline!=null?iso(x.deadline):'';$('pn').value=x?.notes||'';$('pdel').hidden=!x}
+  if(k==='t')$('tpl').innerHTML=TEMPLATES().map((t,i)=>`${t.h?`<h3 style="margin-top:20px">${t.h}</h3>`:''}<button type="button" class="tp" data-tp="${i}"><b>${esc(t.t)}</b><span class="soft">${esc(t.d)}</span></button>`).join('');
+  if(k==='r'){const old=oldBible(x),sc=x?.plan?.scope||pre||'ntps',a=x?.start??(old&&old.created<=today&&today-old.created<31?old.created:today);$('drt').textContent=x?'Edit reading plan':'Bible reading plan';$('rs').innerHTML=Object.entries(SCOPES).map(([v,o])=>`<option value="${v}">${o.t}</option>`).join('');$('rs').value=sc;$('ro').value=x?.plan?.order||'straight';$('rw').value=x?.plan?.perWeek||Math.max(3,all('habits').find(h=>h.kind==='bible')?.timesPerWeek||7);$('ra').value=iso(a);$('rb').value=iso(x?.deadline??planEnd(a,sc));$('rt').value=x?.title||SCOPES[sc].t;$('rdel').hidden=!x;$('rerr').hidden=true;
+    $('rxw').hidden=!old;$('rx').checked=!!old;$('rxt').textContent=old?`Replace my goal “${old.title}”. Everything I’ve logged stays.`:''}
   if(k==='g'){$('dgt').textContent=x?'Edit goal':'Add goal';$('gt').value=x?.title||'';$('gn').value=x&&x.target>0&&!single(x)?num(x.target):'';$('gu').value=x?.unit||'';$('gm').value=(x?.milestones||[]).map(m=>m.title).join('\n');const ny=D(today).getUTCMonth()===11,y=D(today).getUTCFullYear()+(ny?1:0);$('gd').value=x?.deadline!=null?iso(x.deadline):x?'':iso(dayNo(y,11,31));$('gdel').hidden=!x;
-    $('gs').innerHTML='<option value="">I’ll log it myself</option>'+Object.entries(SRC).filter(([k])=>x?.source===k||(NEEDS[k]?has(NEEDS[k]):all('habits').some(h=>h.kind==='sweets'))).map(([k,v])=>`<option value="${k}">${v.t}</option>`).join('')+all('habits').filter(h=>!h.kind).map(h=>`<option value="habit:${esc(h.id)}">Days I do: ${esc(h.title)}</option>`).join('');
+    $('gs').innerHTML='<option value="">I’ll log it myself</option>'+Object.entries(SRC).filter(([k])=>k!=='plan').filter(([k])=>x?.source===k||vals?.[5]===k||(NEEDS[k]?has(NEEDS[k]):all('habits').some(h=>h.kind==='sweets'))).map(([k,v])=>`<option value="${k}">${v.t}</option>`).join('')+all('habits').filter(h=>!h.kind).map(h=>`<option value="habit:${esc(h.id)}">Days I do: ${esc(h.title)}</option>`).join('');
     $('gs').value=x&&src(x)?x.source:'';$('gf').value=iso(x?.start??(x?x.created:ny?dayNo(y,0,1):today));linked()}
   if(k==='l'){$('lt').textContent=x.title;$('ls').textContent=label(x);$('lu').textContent=x.unit?`How many ${x.unit}?`:'Amount';$('ln').value='1'}
-  if(vals){if(k==='b')book(vals[1],+vals[2]||1,+vals[3]||1);fields[k].forEach((f,i)=>$(f).value=vals[i]??'');if(k==='g')linked();if(k==='k')kst()}
+  if(vals){if(k==='b'){book(vals[1],+vals[2]||1,+vals[3]||1);if(vals[7])offer(JSON.parse(vals[7]),'What I read')}fields[k].forEach((f,i)=>$(f).value=vals[i]??'');if(k==='g')linked();if(k==='k')kst()}
+  if(k==='r')planSay();
   $(dlg[k]).showModal();if(k==='l')$('ln').select()}
 $('chl').onchange=e=>{const p=e.target.dataset.pg;if(!p)return;history.replaceState(null,'','#choose');setPages(e.target.checked?[...shown(),p]:shown().filter(x=>x!==p))};
-for(const i of Object.values(dlg))$(i).addEventListener('close',()=>edit=null);
-$('addh').onclick=()=>open('h');$('addg').onclick=()=>open('g');
+for(const i of Object.values(dlg))$(i).addEventListener('close',()=>{if(edit&&!$(dlg[edit.k]).open)edit=null});
+$('addh').onclick=()=>open('h');$('addg').onclick=()=>open('t');
 $('fh').onsubmit=e=>{e.preventDefault();const t=$('ht').value.trim();if(!t)return;const x=edit.id&&find('habits',edit.id);
   const kind=x?x.kind:$('hk').value;if(!x&&NEEDS[{bible:'bible',move:'workouts'}[kind]]&&!has(kind==='bible'?'bible':'health'))setPages([...shown(),kind==='bible'?'bible':'health']);
   save('habits',{...x,...(kind&&{kind}),id:x?.id||uid(),title:t,morning:$('hm').checked,short:$('hm').checked&&$('hs').checked,timesPerWeek:+$('hn').value,created:x?.created??today,done:x?.done||[]});$('dh').close()};
@@ -616,9 +700,9 @@ $('fg').onsubmit=e=>{e.preventDefault();const t=$('gt').value.trim();if(!t)retur
   const from=$('gs').value;if(raw&&!(n>0)||from&&!raw){$('gerr').hidden=false;return $('gn').focus()}
   const x=edit.id&&find('goals',edit.id),names=$('gm').value.split('\n').map(s=>s.trim()).filter(Boolean),was=new Set((x?.milestones||[]).filter(m=>m.done).map(m=>m.title)),d=$('gd').value.split('-').map(Number);
   const g={id:x?.id||uid(),title:t,target:n??(names.length?0:1),unit:n?$('gu').value.trim():'',current:x?.current||0,created:x?.created??today,milestones:names.map(title=>({title,done:was.has(title)}))};
-  if(d.length===3)g.deadline=dayNo(d[0],d[1]-1,d[2]);if(from){g.source=from;g.start=day('gf')??today}else if(x&&src(x))g.current=live(x).current;save('goals',g);$('dg').close()};
-$('fb').onsubmit=e=>{e.preventDefault();const b=$('bb').value,topic=$('bt').value.trim(),notes=$('bn').value.trim(),prayer=$('bp').value.trim(),d=day('bd');if(d==null)return;if(!b&&!topic&&!notes&&!prayer){$('berr').hidden=false;return}
-  const old=edit.id&&find('readings',edit.id),x={id:old?.id||uid(),day:d,topic,notes};if(prayer)x.prayer=prayer;if(b){x.book=b;x.from=+$('b1').value;x.to=Math.max(x.from,+$('b2').value)}
+  if(d.length===3)g.deadline=dayNo(d[0],d[1]-1,d[2]);if(from&&NEEDS[from]&&!has(NEEDS[from]))setPages([...shown(),NEEDS[from]]);if(from){g.source=from;g.start=day('gf')??today}else if(x&&src(x))g.current=live(x).current;save('goals',g);$('dg').close()};
+$('fb').onsubmit=e=>{e.preventDefault();const L=$('bx').value?JSON.parse($('bx').value).filter((_,i)=>$('bx-'+i).checked):$('bb').value?[{book:$('bb').value,from:+$('b1').value,to:Math.max(+$('b1').value,+$('b2').value)}]:[],b=L[0],topic=$('bt').value.trim(),notes=$('bn').value.trim(),prayer=$('bp').value.trim(),d=day('bd');if(d==null)return;if(!b&&!topic&&!notes&&!prayer){$('berr').hidden=false;return}
+  const old=edit.id&&find('readings',edit.id),x={id:old?.id||uid(),day:d,topic,notes};if(prayer)x.prayer=prayer;if(b)Object.assign(x,b);if(L.length>1)x.also=L.slice(1);
   kview='';krng=-1;save('readings',x);mark('bible',d);if(old&&old.day!==d&&!all('readings').some(r=>r.day===old.day))mark('bible',old.day,false);$('db').close()};
 $('bdel').onclick=()=>{const x=find('readings',edit.id);$('db').close();if(!x)return;save('readings',x,true);const last=!all('readings').some(r=>r.day===x.day);if(last)mark('bible',x.day,false);toast('Entry deleted.',()=>{save('readings',x);mark('bible',x.day)})};
 const opt=i=>{const v=$(i).value.trim();if(!v)return null;const n=parse(v);return n!=null&&n>=0?n:NaN};
@@ -630,6 +714,25 @@ $('fp').onsubmit=e=>{e.preventDefault();const t=$('pt').value.trim(),b=opt('pb')
   const x=edit.id&&find('projects',edit.id),was=new Set((x?.tasks||[]).filter(k=>k.done).map(k=>k.title)),o={id:x?.id||uid(),title:t,status:$('ps').value,created:x?.created??today,notes:$('pn').value.trim(),spent:sp||0,tasks:$('pk').value.split('\n').map(k=>k.trim()).filter(Boolean).map(title=>({title,done:was.has(title)}))};
   if(b!=null)o.budget=b;if(o.status==='Done')o.doneOn=x?.doneOn??today;const d=day('pd');if(d!=null)o.deadline=d;save('projects',o);$('dp').close()};
 $('pdel').onclick=()=>{const x=find('projects',edit.id);$('dp').close();if(x)remove('projects',x)};
+const planEnd=(a,sc)=>{const d=D(a);return dayNo(d.getUTCFullYear()+SCOPES[sc].years,d.getUTCMonth(),d.getUTCDate())-1};
+const oldBible=x=>all('goals').map(live).find(g=>g.id!==x?.id&&['nt','chapters','plan'].includes(g.source)&&frac(g)<1);
+function planSay(){const p={scope:$('rs').value,order:$('ro').value},a=day('ra'),z=day('rb');$('rerr').hidden=true;$('rod').textContent=ORDERS[p.order];if(a==null||z==null||z<=a)return $('rp').textContent='';
+  const P=planList(p),n=P.list.length/readDays(a,z,+$('rw').value);$('rp').textContent=`About ${num(Math.round(n*10)/10)} chapters each day you read. It starts with ${join(P.list.slice(0,Math.max(1,Math.round(n)))).map(ref).join(' and ')}.`}
+$('rs').onchange=()=>{if(Object.values(SCOPES).some(o=>o.t===$('rt').value.trim())||!$('rt').value.trim())$('rt').value=SCOPES[$('rs').value].t;const a=day('ra');if(a!=null)$('rb').value=iso(planEnd(a,$('rs').value));planSay()};
+$('ra').onchange=()=>{const a=day('ra');if(a!=null)$('rb').value=iso(planEnd(a,$('rs').value));planSay()};for(const i of['ro','rw','rb'])$(i).onchange=planSay;
+$('fr').onsubmit=e=>{e.preventDefault();const a=day('ra'),z=day('rb'),t=$('rt').value.trim();if(!t)return;if(a==null||z==null||z<=a){$('rerr').hidden=false;return}
+  const x=edit.id&&find('goals',edit.id),old=oldBible(x),plan={scope:$('rs').value,order:$('ro').value,perWeek:+$('rw').value};
+  save('goals',{...x,id:x?.id||uid(),title:t,source:'plan',plan,target:planList(plan).list.length,unit:'chapters',current:0,created:x?.created??today,start:a,deadline:z,milestones:x?.milestones||[]});
+  if(!x&&old&&$('rx').checked){const was=find('goals',old.id);save('goals',was,true);toast(`Replaced “${old.title}”.`)}
+  if(!has('bible'))setPages([...shown(),'bible']);kview='';krng=-1;$('dr').close()};
+$('rdel').onclick=()=>{const x=find('goals',edit.id);$('dr').close();if(x)remove('goals',x)};
+// Goal templates. Numbers fit what's left of this year, or next year when it's December.
+function TEMPLATES(){const now1=D(today),y=now1.getUTCFullYear()+(now1.getUTCMonth()===11?1:0),a=now1.getUTCMonth()===11?dayNo(y,0,1):today,z=dayNo(y,11,31),weeks=(z-a+1)/7,part=weeks/(365/7),nice=(n,s)=>Math.max(s,Math.round(n/s)*s);
+  const g=(h,t,d,n,u,src,steps='')=>({h,t,d,go:()=>open('g','',[t,n?String(n):'',u,steps,iso(z),src,iso(a)])}),books=nice(12*part,1),miles=nice(500*part,25),work=Math.round(3*weeks),proj=nice(4*part,1),phone=nice(250*part,5),check=all('habits').some(h=>h.kind==='sweets');
+  return[...Object.entries(SCOPES).map(([k,o],i)=>({h:i?'':'Bible reading plans',t:o.t,d:o.d+' Straight through or by topic.',go:()=>open('r','',null,k)})),
+    g('Health','Work out 3 times a week',`${work} workouts by December 31. Updates when you log one.`,work,'','workouts'),g('',`Ride, run or walk ${miles} miles`,'Updates from the miles in your workouts.',miles,'','miles'),...(check?[g('','Keep my phone time in check',`${phone} days within the daily limit you set.`,phone,'','screen')]:[]),
+    g('Reading and home',`Read ${books} ${books===1?'book':'books'}`,'Updates when you finish a book.',books,'','books'),g('',`Finish ${proj} home ${proj===1?'project':'projects'}`,'Updates when you mark a project done.',proj,'','projects'),
+    g('Something else','Save for something','Set an amount and log what you put away.',1000,'dollars',''),g('','Reach a goal in steps','A checklist you tick off as you go.','','','','First step\nSecond step\nThird step'),{t:'Start from scratch',d:'Your own goal, tracked your way.',go:()=>open('g')}]}
 const kst=()=>{$('kpw').hidden=$('ks').value!=='Reading';$('kfw').hidden=$('ks').value!=='Finished'};$('ks').onchange=kst;$('kmore').onclick=()=>{kall=true;render()};
 $('fk').onsubmit=e=>{e.preventDefault();const t=$('kt').value.trim(),st=$('ks').value,p=opt('kp'),f=day('kf');if(!t)return;if(st==='Reading'&&(Number.isNaN(p)||p>100)){$('kerr').hidden=false;return}
   const x=edit.id&&find('books',edit.id),o={...x,id:x?.id||uid(),title:t,author:$('ka').value.trim(),status:st,notes:$('kn').value.trim(),added:x?.added??today};if(st==='Reading')o.pct=Math.round(p||0);if(st==='Finished')o.finished=f??today;else delete o.finished;save('books',o);$('dk').close()};

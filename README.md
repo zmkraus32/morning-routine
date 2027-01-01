@@ -7,6 +7,8 @@ A morning checklist tied to your goals for the year. Free, with no account.
 
 Pick the steps you want in your morning and check them off each day. Yearly goals fill in from what you log, and a marker climbs the mountain trail as you go. Workouts, Bible reading with notes, books, home projects, sweets and screen time are there if you want them.
 
+Goals can start from a template. The Bible reading plans cover the New Testament and Psalms in a year, or the whole Bible in one year or two, and tell you what to read each day. Each plan can go straight through or by topic. The topics are this app's own arrangement and use every chapter once.
+
 ## Your data
 
 Everything you log stays on your own device, in your browser or in the app. Nothing is sent anywhere, and nobody else can see it. It doesn't sync between devices, and clearing your browser's site data or uninstalling the app erases it. Use **Review > Save a copy of my data** to keep a backup, or to move from the website to the app.
